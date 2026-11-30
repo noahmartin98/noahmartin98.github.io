@@ -116,6 +116,11 @@ switch ($path) {
         include __DIR__ . '/teamSummary.php';
         break;
 
+    case '/api/sqlRunner.php':
+    case '/sqlRunner':
+        include __DIR__ . '/sqlRunner.php';
+        break;
+
   
 
     // Add a case block for each of your other PHP files here...
