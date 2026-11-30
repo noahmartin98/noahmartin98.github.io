@@ -363,15 +363,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <?php echo $message; ?>
 
-    <?php if ($lastGame): ?>
-        <p style="background:#e8f5e9; border:1px solid #a5d6a7; padding:8px 12px; border-radius:6px; display:inline-block;">
-            <strong>Last Game in Database:</strong>
-            <a class="leader" href="/api/gamePage.php?gameid=<?php echo $lastGame['game_id']; ?>">
-                Game #<?php echo $lastGame['game_id']; ?>
-            </a>
-            — <?php echo "{$lastGame['season']} {$lastGame['week']} ({$lastGame['away_abbr']} {$lastGame['away_score']} @ {$lastGame['home_abbr']} {$lastGame['home_score']}, {$lastGame['game_date']})"; ?>
-        </p>
-    <?php endif; ?>
+    <div class="flex-row" style="margin-bottom: 12px;">
+        <?php if ($lastGame): ?>
+            <p style="background:#e8f5e9; border:1px solid #a5d6a7; padding:8px 12px; border-radius:6px; margin:0;">
+                <strong>Last Game in Database:</strong>
+                <a class="leader" href="/api/gamePage.php?gameid=<?php echo $lastGame['game_id']; ?>">
+                    Game #<?php echo $lastGame['game_id']; ?>
+                </a>
+                — <?php echo "{$lastGame['season']} {$lastGame['week']} ({$lastGame['away_abbr']} {$lastGame['away_score']} @ {$lastGame['home_abbr']} {$lastGame['home_score']}, {$lastGame['game_date']})"; ?>
+            </p>
+        <?php endif; ?>
+    
+        <a href="/api/sqlRunner.php" style="background:#f1f8e9; border:1px solid #a5d6a7; color:#1b5e20; padding:8px 12px; border-radius:6px; font-weight:bold; text-decoration:none;">
+            Open SQL Runner →
+        </a>
+    </div>
 
     <form method="post">
         <input type="hidden" name="action" value="import_game">
