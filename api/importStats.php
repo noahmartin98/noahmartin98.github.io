@@ -359,11 +359,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-    <h1>Step 1: Import Game & Team Stats</h1>
+    <h1>Import Stats</h1>
     
     <?php echo $message; ?>
 
     <div class="flex-row" style="margin-bottom: 12px;">
+        <h3>Step 1: Import Game & Team Stats</h3>
         <?php if ($lastGame): ?>
             <p style="background:#e8f5e9; border:1px solid #a5d6a7; padding:8px 12px; border-radius:6px; margin:0;">
                 <strong>Last Game in Database:</strong>
