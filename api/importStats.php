@@ -335,6 +335,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+
+    // Fetch the most recent game in the database
+    $lastGameSql = "SELECT 
+                        g.game_id, g.season, g.week, g.game_date,
+                        t1.Abbr AS away_abbr, ts1.score AS away_score,
+                        t2.Abbr AS home_abbr, ts2.score AS home_score
+                    FROM game g
+                    LEFT JOIN team_statline ts1 ON g.game_id = ts1.game_id AND ts1.home_away = 'Away'
+                    LEFT JOIN team t1 ON ts1.team_id = t1.Team_ID
+                    LEFT JOIN team_statline ts2 ON g.game_id = ts2.game_id AND ts2.home_away = 'Home'
+                    LEFT JOIN team t2 ON ts2.team_id = t2.Team_ID
+                    ORDER BY g.game_id DESC
+                    LIMIT 1";
+    $lastGame = $conn->query($lastGameSql)->fetch(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -348,6 +362,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h1>Step 1: Import Game & Team Stats</h1>
     
     <?php echo $message; ?>
+
+    <?php if ($lastGame): ?>
+        <p style="background:#e8f5e9; border:1px solid #a5d6a7; padding:8px 12px; border-radius:6px; display:inline-block;">
+            <strong>Last Game in Database:</strong>
+            <a class="leader" href="/api/gamePage.php?gameid=<?php echo $lastGame['game_id']; ?>">
+                Game #<?php echo $lastGame['game_id']; ?>
+            </a>
+            — <?php echo "{$lastGame['season']} {$lastGame['week']} ({$lastGame['away_abbr']} {$lastGame['away_score']} @ {$lastGame['home_abbr']} {$lastGame['home_score']}, {$lastGame['game_date']})"; ?>
+        </p>
+    <?php endif; ?>
 
     <form method="post">
         <input type="hidden" name="action" value="import_game">
