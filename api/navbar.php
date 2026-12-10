@@ -12,6 +12,7 @@
                 Scores
             </a>
         </li>
+        <li><a href="/api/standings.php">Standings</a></li>
         <li><a href="/api/bracket.php">Brackets</a></li>
 
         <li class="dropdown">
