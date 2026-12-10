@@ -57,6 +57,7 @@ $allUrl = "standings.php?season=" . urlencode($season) . "&scope=all";
         <tr>
             <th>Rank</th>
             <th>Team</th>
+            <th>GP</th>
             <th>W</th>
             <th>L</th>
             <th>T</th>
@@ -118,8 +119,8 @@ $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Compute Win% and Point Differential in PHP, then sort by Win% DESC, Diff DESC, PF DESC
 foreach ($rows as &$r) {
-    $games = $r['wins'] + $r['losses'] + $r['ties'];
-    $r['win_pct'] = ($games > 0) ? ($r['wins'] + 0.5 * $r['ties']) / $games : 0;
+    $r['gp']      = $r['wins'] + $r['losses'] + $r['ties'];
+    $r['win_pct'] = ($r['gp'] > 0) ? ($r['wins'] + 0.5 * $r['ties']) / $r['gp'] : 0;
     $r['diff']    = $r['pf'] - $r['pa'];
 }
 unset($r);
@@ -150,6 +151,7 @@ foreach ($rows as $r) {
     echo "<tr>";
     echo "<td>{$rank}</td>";
     echo "<td class='link'><a class='leader' href='{$teamUrl}'>" . htmlspecialchars($r['Team_Name']) . "</a></td>";
+    echo "<td>{$r['gp']}</td>";
     echo "<td>{$r['wins']}</td>";
     echo "<td>{$r['losses']}</td>";
     echo "<td>{$r['ties']}</td>";
