@@ -240,42 +240,71 @@ $regUrl = "scorigami.php?phase=reg";
 </div>
 
 <!-- Scorigami Log Table -->
-<div id="scorigami-log" class="flex-row" style="justify-content: space-between; max-width: 1050px; margin-bottom: 8px;">
+<div id="scorigami-log" class="flex-row" style="justify-content: space-between; max-width: 1100px; margin-bottom: 8px;">
     <h2 style="margin:0;">
-        <?php echo $selScore ? "Games Ending in " . htmlspecialchars(str_replace('-', '–', $selScore)) : "All Scorigamis (Newest First)"; ?>
+        <?php echo $selScore ? "All Games Ending in " . htmlspecialchars(str_replace('-', '–', $selScore)) : "All Scorigamis (Newest First)"; ?>
     </h2>
     <?php if ($selScore): ?>
-        <a class="leader" href="scorigami.php?phase=<?php echo urlencode($phase); ?>#scorigami-log">Show All Unique Scores →</a>
+        <a class="leader" href="scorigami.php?phase=<?php echo urlencode($phase); ?>#scorigami-log">← Back to All Unique Scores</a>
     <?php endif; ?>
 </div>
 
 <?php
-echo '<table style="width: 100%; max-width: 1100px; margin-bottom: 24px;">';
-echo '<thead><tr><th>Score</th><th>Count</th><th>First Happened</th><th>Date</th><th>First Matchup</th><th>Latest Matchup</th></tr></thead>';
-echo '<tbody>';
+if ($selScore && isset($uniqueScores[$selScore])) {
+    // MODE 1: A specific score tile was clicked — list EVERY game with that final score
+    $matchedGames = array_reverse($uniqueScores[$selScore]['games']); // Newest first
 
-foreach ($recentScorigamis as $item) {
-    if ($selScore && $item['key'] !== $selScore) continue;
+    echo '<table style="width: 100%; max-width: 1100px; margin-bottom: 24px;">';
+    echo '<thead><tr><th>#</th><th>Season</th><th>Week</th><th>Date</th><th>OT</th><th>Matchup</th><th>Box Score</th></tr></thead>';
+    echo '<tbody>';
 
-    $cnt = count($item['games']);
-    $first = $item['games'][0];
-    $last  = end($item['games']);
+    $idx = count($matchedGames);
+    foreach ($matchedGames as $g) {
+        $gUrl = "/api/gamePage.php?gameid={$g['game_id']}";
+        $label = ($idx === 1) ? "1 (Scorigami!)" : $idx;
 
-    $scoreDisplay = str_replace('-', '–', $item['key']);
-    $firstUrl = "/api/gamePage.php?gameid={$first['game_id']}";
-    $lastUrl  = "/api/gamePage.php?gameid={$last['game_id']}";
+        echo "<tr>";
+        echo "<td><strong>{$label}</strong></td>";
+        echo "<td>{$g['season']}</td>";
+        echo "<td>{$g['week']}</td>";
+        echo "<td>{$g['game_date']}</td>";
+        echo "<td>{$g['ot']}</td>";
+        echo "<td>" . htmlspecialchars($g['matchup_str']) . "</td>";
+        echo "<td class='link'><a class='leader' href='{$gUrl}'>Box Score</a></td>";
+        echo "</tr>";
+        $idx--;
+    }
 
-    echo "<tr>";
-    echo "<td><strong>{$scoreDisplay}</strong></td>";
-    echo "<td>{$cnt}</td>";
-    echo "<td><a class='leader' href='{$firstUrl}'>{$first['season']} {$first['week']}</a></td>";
-    echo "<td>{$first['game_date']}</td>";
-    echo "<td><a class='leader' href='{$firstUrl}'>" . htmlspecialchars($first['matchup_str']) . "</a></td>";
-    echo "<td>" . ($cnt > 1 ? "<a class='leader' href='{$lastUrl}'>" . htmlspecialchars($last['matchup_str']) . " ({$last['season']} {$last['week']}, {$last['game_date']})</a>" : "—") . "</td>";
-    echo "</tr>";
+    echo '</tbody></table>';
+} else {
+    // MODE 2: Default view — list all unique scores (newest first)
+    echo '<table style="width: 100%; max-width: 1100px; margin-bottom: 24px;">';
+    echo '<thead><tr><th>Score</th><th>Count</th><th>First Happened</th><th>Date</th><th>First Matchup</th><th>Latest Matchup</th></tr></thead>';
+    echo '<tbody>';
+
+    foreach ($recentScorigamis as $item) {
+        $cnt = count($item['games']);
+        $first = $item['games'][0];
+        $last  = end($item['games']);
+
+        $scoreDisplay = str_replace('-', '–', $item['key']);
+        $firstUrl = "/api/gamePage.php?gameid={$first['game_id']}";
+        $lastUrl  = "/api/gamePage.php?gameid={$last['game_id']}";
+        $filterUrl = "scorigami.php?phase=" . urlencode($phase) . "&score=" . urlencode($item['key']) . "#scorigami-log";
+
+        echo "<tr>";
+        echo "<td class='link'><a class='leader' href='{$filterUrl}'><strong>{$scoreDisplay}</strong></a></td>";
+        echo "<td>{$cnt}</td>";
+        echo "<td class='link'><a class='leader' href='{$firstUrl}'>{$first['season']} {$first['week']}</a></td>";
+        echo "<td>{$first['game_date']}</td>";
+        echo "<td class='link'><a class='leader' href='{$firstUrl}'>" . htmlspecialchars($first['matchup_str']) . "</a></td>";
+        echo "<td class='link'>" . ($cnt > 1 ? "<a class='leader' href='{$lastUrl}'>" . htmlspecialchars($last['matchup_str']) . " ({$last['season']} {$last['week']}, {$last['game_date']})</a>" : "—") . "</td>";
+        echo "</tr>";
+    }
+
+    echo '</tbody></table>';
 }
 
-echo '</tbody></table>';
 $conn = null;
 ?>
 </body>
