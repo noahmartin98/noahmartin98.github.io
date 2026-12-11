@@ -185,7 +185,7 @@ function renderLeadersHeader($conn, $title, $statTable, $season, $phase, $user =
     $poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po{$userQuery}";
     $regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg{$userQuery}";
     ?>
-    <div class="flex-row" id="table-header-bar" style="flex-wrap: wrap; gap: 12px;">
+    <div class="flex-row" id="table-header-bar" style="flex-wrap: wrap; gap: 16px; align-items: center;">
         <h1><?php echo htmlspecialchars($title); ?></h1>
 
         <form method="get">
@@ -203,17 +203,19 @@ function renderLeadersHeader($conn, $title, $statTable, $season, $phase, $user =
             </select>
         </form>
 
-        <div style="display:flex; gap:6px;">
+        <!-- Filter Group 1: Game Phase -->
+        <div style="display:flex; align-items:center; gap:6px; border-left: 2px solid #c8e6c9; padding-left: 14px;">
             <a class="stat-tab <?php echo ($phase === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Both</a>
             <a class="stat-tab <?php echo ($phase === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs</a>
             <a class="stat-tab <?php echo ($phase === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season</a>
         </div>
 
+        <!-- Filter Group 2: User -->
         <?php if ($user !== null): ?>
             <?php
             $baseUserUrl = "$pageName?season=" . urlencode($season) . "&phase=" . urlencode($phase);
             ?>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; align-items:center; gap:6px; border-left: 2px solid #c8e6c9; padding-left: 14px;">
                 <a class="stat-tab <?php echo ($user === 'all') ? 'active' : ''; ?>" href="<?php echo $baseUserUrl; ?>&user=all">All Users</a>
                 <a class="stat-tab <?php echo ($user === 'shady') ? 'active' : ''; ?>" href="<?php echo $baseUserUrl; ?>&user=shady">shady</a>
                 <a class="stat-tab <?php echo ($user === 'CPU') ? 'active' : ''; ?>" href="<?php echo $baseUserUrl; ?>&user=CPU">CPU</a>
