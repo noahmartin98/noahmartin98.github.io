@@ -19,15 +19,12 @@ require 'databaseConnect.php';
 require 'functions.php';
 
 $season = $_GET['season'] ?? 'Total';
-$allSeasons = getSeasons($conn, 'rush_statline');
+$phase  = $_GET['phase']  ?? 'all';
 
 require 'navbar.php';
-?>
 
-<div class="flex-row" id="table-header-bar">
-    <h1>Single Game Stats - Rushing</h1>
-    <?php seasonDropdownForm($allSeasons, $season, null, null, false); ?>
-</div>
+renderLeadersHeader($conn, 'Player Game Stats - Rushing', 'rush_statline', $season, $phase);
+?>
 
 <table id="leaders">
     <thead>
@@ -50,7 +47,7 @@ require 'navbar.php';
     <tbody>
 
 <?php
-$where_clause = ($season !== "Total") ? " WHERE game.Season = :season" : "";
+list($where_clause, $params) = buildLeadersFilter($season, $phase);
 
 $sql = "SELECT game.game_id, game.season, game.week, game.game_date, game.ot,
         player.player_name,
@@ -69,12 +66,7 @@ $sql = "SELECT game.game_id, game.season, game.week, game.game_date, game.ot,
     ORDER BY Yds DESC, TD DESC;";
 
 $stmt = $conn->prepare($sql);
-
-if ($season !== "Total") {
-    $stmt->bindParam(':season', $season, PDO::PARAM_INT);
-}
-
-$stmt->execute();
+$stmt->execute($params);
 
 if ($stmt->rowCount() > 0) {
     $cur_rank = 1;
