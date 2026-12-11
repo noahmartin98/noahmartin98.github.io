@@ -48,28 +48,28 @@
             left: 0;
             z-index: 2;
         }
-        td.sc-impossible {
-            background-color: #263238;
-            border-color: #37474f;
+        table.scorigami-grid tbody td.sc-impossible {
+            background-color: #263238 !important;
+            border-color: #37474f !important;
         }
-        td.sc-empty {
-            background-color: #fafafa;
+        table.scorigami-grid tbody td.sc-empty {
+            background-color: #fafafa !important;
         }
-        td.sc-1 {
-            background-color: #ffd54f; /* Gold for 1-time Scorigami */
-            color: #1b5e20;
+        table.scorigami-grid tbody td.sc-1 {
+            background-color: #ffd54f !important; /* Gold for 1-time Scorigami */
+            color: #1b5e20 !important;
             font-weight: bold;
             cursor: pointer;
         }
-        td.sc-2-3 {
-            background-color: #81c784;
-            color: #0d3b12;
+        table.scorigami-grid tbody td.sc-2-3 {
+            background-color: #81c784 !important;
+            color: #0d3b12 !important;
             font-weight: bold;
             cursor: pointer;
         }
-        td.sc-4plus {
-            background-color: #04AA6D;
-            color: #ffffff;
+        table.scorigami-grid tbody td.sc-4plus {
+            background-color: #04AA6D !important;
+            color: #ffffff !important;
             font-weight: bold;
             cursor: pointer;
         }
