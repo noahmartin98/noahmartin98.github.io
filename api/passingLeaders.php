@@ -18,15 +18,11 @@ require 'databaseConnect.php';
 require 'functions.php';
 
 $season = $_GET['season'] ?? 'Total';
-$phase = $_GET['phase'] ?? 'all'; // 'all' = Both (default), 'reg' = Regular Season, 'po' = Playoffs
-$allSeasons = getSeasons($conn, 'pass_statline');
+$phase  = $_GET['phase']  ?? 'all';
 
 require 'navbar.php';
 
-$pageName = basename($_SERVER['PHP_SELF']);
-$allUrl = "$pageName?season=" . urlencode($season) . "&phase=all";
-$poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po";
-$regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg";
+renderLeadersHeader($conn, 'Passing Leaders', 'pass_statline', $season, $phase);
 ?>
 
 <div class="flex-row" id="table-header-bar">
