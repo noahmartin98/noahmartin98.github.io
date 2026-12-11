@@ -108,35 +108,41 @@ function getPlayerSeasonGames($conn, $playerid) {
     return $stmt->fetchAll(PDO::FETCH_KEY_PAIR); // Returns [Season => Gms]
 }
 
-function getAllPlayersGames($conn, $season = 'Total') {
-    $seasonFilter = ($season !== 'Total') ? "WHERE g.Season = :season" : "";
+function getAllPlayersGames($conn, $season = 'Total', $phase = 'reg') {
+    $conditions = [];
+    $params = [];
 
-    $sql = "SELECT p_teams.Player_ID, COUNT(DISTINCT ts.game_id) AS Gms
+    if ($season !== 'Total') {
+        $conditions[] = "g.Season = :season";
+        $params[':season'] = $season;
+    }
+
+    if ($phase === 'reg') {
+        $conditions[] = "g.week LIKE 'W%'";
+    } elseif ($phase === 'po') {
+        $conditions[] = "g.week IN ('WC', 'DIV', 'CC', 'SB')";
+    }
+
+    $whereSql = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
+
+    // Count distinct games each player appeared in across any statline (or team games if that's how your current function works)
+    $sql = "SELECT p_games.Player_ID, COUNT(DISTINCT p_games.Game_ID) AS gms
             FROM (
-                SELECT DISTINCT s.Player_ID, g.Season, s.Team_ID
-                FROM (
-                    SELECT Player_ID, Game_ID, Team_ID FROM pass_statline
-                    UNION
-                    SELECT Player_ID, Game_ID, Team_ID FROM rush_statline
-                    UNION
-                    SELECT Player_ID, Game_ID, Team_ID FROM rec_statline
-                    UNION
-                    SELECT Player_ID, Game_ID, Team_ID FROM def_statline
-                ) s
-                INNER JOIN game g ON s.Game_ID = g.Game_ID
-                $seasonFilter
-            ) p_teams
-            INNER JOIN game g2 ON p_teams.Season = g2.Season
-            INNER JOIN team_statline ts ON g2.game_id = ts.game_id AND p_teams.Team_ID = ts.team_id
-            GROUP BY p_teams.Player_ID;";
+                SELECT Player_ID, Game_ID FROM pass_statline
+                UNION
+                SELECT Player_ID, Game_ID FROM rush_statline
+                UNION
+                SELECT Player_ID, Game_ID FROM rec_statline
+                UNION
+                SELECT Player_ID, Game_ID FROM def_statline
+            ) p_games
+            INNER JOIN game g ON p_games.Game_ID = g.Game_ID
+            $whereSql
+            GROUP BY p_games.Player_ID";
 
     $stmt = $conn->prepare($sql);
-    if ($season !== 'Total') {
-        $stmt->bindParam(':season', $season, PDO::PARAM_INT);
-    }
-    $stmt->execute();
-
-    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR); // Returns [Player_ID => Gms]
+    $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
 function renderPlayerStatTabs($conn, $playerid, $activeTab, $season = 'Total') {
