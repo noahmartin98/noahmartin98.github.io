@@ -24,18 +24,6 @@ require 'navbar.php';
 
 renderLeadersHeader($conn, 'Passing Leaders', 'pass_statline', $season, $phase);
 ?>
-
-<div class="flex-row" id="table-header-bar">
-    <h1>Passing Leaders</h1>
-
-    <?php seasonDropdownForm($allSeasons, $season, 'phase', $phase, false); ?>
-
-    <div style="display:flex; gap:6px;">
-		<a class="stat-tab <?php echo ($phase === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Both</a>
-		<a class="stat-tab <?php echo ($phase === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs</a>
-        <a class="stat-tab <?php echo ($phase === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season</a>
-    </div>
-</div>
 	
 <table id="leaders">
     <thead>
@@ -59,26 +47,8 @@ renderLeadersHeader($conn, 'Passing Leaders', 'pass_statline', $season, $phase);
     <tbody>
 
 <?php
-// 1. Fetch true team games played for all players in one query
 $allGames = getAllPlayersGames($conn, $season, $phase);
-
-$conditions = [];
-$params = [];
-$group_by_season = "";
-
-if ($season !== "Total") {
-    $conditions[] = "game.Season = :season";
-    $params[':season'] = $season;
-    $group_by_season = ", game.Season";
-}
-
-if ($phase === 'reg') {
-    $conditions[] = "game.week LIKE 'W%'";
-} elseif ($phase === 'po') {
-    $conditions[] = "game.week IN ('WC', 'DIV', 'CC', 'SB')";
-}
-
-$where_clause = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
+list($where_clause, $params, $group_by_season) = buildLeadersFilter($season, $phase);
 
 $sql = "SELECT player.Player_Name, 
         GROUP_CONCAT(DISTINCT pos.Pos_Abbr SEPARATOR ', ') AS Poss, 
@@ -99,31 +69,32 @@ $stmt->execute($params);
 
 if ($stmt->rowCount() > 0) {
     $cur_rank = 1;
-    while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $seasonParam = ($season !== 'Total') ? "&season=" . urlencode($season) : "";
+
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $playerid = $row["Player_ID"];
         $gms      = $allGames[$playerid] ?? 0;
 
-        // Calculate rate stats in PHP
         $compPct = ($row["Att"] > 0) ? ($row["Comp"] / $row["Att"]) * 100 : 0;
         $ypg     = ($gms > 0) ? ($row["Yds"] / $gms) : 0;
         $ypa     = ($row["Att"] > 0) ? ($row["Yds"] / $row["Att"]) : 0;
         $tdInt   = ($row["INTR"] > 0) ? sprintf('%.2f', $row["TD"] / $row["INTR"]) : '—';
 
         echo "<tr>";
-        echo "<td>".$cur_rank."</td>";
-        echo "<td class='link'><a class='leader' href='/api/playerPagePass.php?playerid=" . $playerid . "'>" . $row["Player_Name"] . "</a></td>";
-        echo "<td>". $row["Poss"]."</td>";
-        echo "<td>". $row["Teams"]."</td>";
-        echo "<td>". $gms."</td>";
-        echo "<td>". $row["Comp"]."</td>";
-        echo "<td>". $row["Att"]."</td>";
-        echo "<td>". $row["Yds"]."</td>";
-        echo "<td>". $row["TD"]."</td>";
-        echo "<td>". $row["INTR"]."</td>";
-        echo "<td>". sprintf('%.1f%%', $compPct)."</td>";
-        echo "<td>". sprintf('%.1f', $ypg)."</td>";
-        echo "<td>". sprintf('%.2f', $ypa)."</td>";
-        echo "<td>". $tdInt."</td>";
+        echo "<td>" . $cur_rank . "</td>";
+        echo "<td class='link'><a class='leader' href='/api/playerPagePass.php?playerid=" . $playerid . $seasonParam . "'>" . $row["Player_Name"] . "</a></td>";
+        echo "<td>" . $row["Poss"] . "</td>";
+        echo "<td>" . $row["Teams"] . "</td>";
+        echo "<td>" . $gms . "</td>";
+        echo "<td>" . $row["Comp"] . "</td>";
+        echo "<td>" . $row["Att"] . "</td>";
+        echo "<td>" . $row["Yds"] . "</td>";
+        echo "<td>" . $row["TD"] . "</td>";
+        echo "<td>" . $row["INTR"] . "</td>";
+        echo "<td>" . sprintf('%.1f%%', $compPct) . "</td>";
+        echo "<td>" . sprintf('%.1f', $ypg) . "</td>";
+        echo "<td>" . sprintf('%.2f', $ypa) . "</td>";
+        echo "<td>" . $tdInt . "</td>";
         echo "</tr>";
         $cur_rank++;
     }
