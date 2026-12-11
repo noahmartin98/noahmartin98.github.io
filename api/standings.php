@@ -140,16 +140,34 @@ foreach ($rows as $r) {
     $teamUrl = "/api/teamPage.php?teamid=" . urlencode($r['Team_ID']) . (($season !== 'Total') ? "&season=" . urlencode($season) : "");
     $diffFormatted = ($r['diff'] > 0) ? "+" . $r['diff'] : $r['diff'];
 
-    $homeRec = "{$r['home_w']}-{$r['home_l']}" . ($r['home_t'] > 0 ? "-{$r['home_t']}" : "");
-    $awayRec = "{$r['away_w']}-{$r['away_l']}" . ($r['away_t'] > 0 ? "-{$r['away_t']}" : "");
+    // Home sort score
+    $homeGames = $r['home_w'] + $r['home_l'] + $r['home_t'];
+    if ($homeGames > 0) {
+        $homeRec   = "{$r['home_w']}-{$r['home_l']}" . ($r['home_t'] > 0 ? "-{$r['home_t']}" : "");
+        $homeOrder = (($r['home_w'] + 0.5 * $r['home_t']) / $homeGames) + (($r['home_w'] - $r['home_l']) * 0.0001);
+    } else {
+        $homeRec   = "—";
+        $homeOrder = -1;
+    }
 
+    // Away sort score
+    $awayGames = $r['away_w'] + $r['away_l'] + $r['away_t'];
+    if ($awayGames > 0) {
+        $awayRec   = "{$r['away_w']}-{$r['away_l']}" . ($r['away_t'] > 0 ? "-{$r['away_t']}" : "");
+        $awayOrder = (($r['away_w'] + 0.5 * $r['away_t']) / $awayGames) + (($r['away_w'] - $r['away_l']) * 0.0001);
+    } else {
+        $awayRec   = "—";
+        $awayOrder = -1;
+    }
+
+    // "as shady" sort score
     $userGames = $r['user_w'] + $r['user_l'] + $r['user_t'];
     if ($userGames > 0) {
-        $userRec    = "{$r['user_w']}-{$r['user_l']}" . ($r['user_t'] > 0 ? "-{$r['user_t']}" : "");
-        $userWinPct = ($r['user_w'] + 0.5 * $r['user_t']) / $userGames;
+        $userRec   = "{$r['user_w']}-{$r['user_l']}" . ($r['user_t'] > 0 ? "-{$r['user_t']}" : "");
+        $userOrder = (($r['user_w'] + 0.5 * $r['user_t']) / $userGames) + (($r['user_w'] - $r['user_l']) * 0.0001);
     } else {
-        $userRec    = "—";
-        $userWinPct = -1; // Keeps teams with 0 user games at the bottom when sorting
+        $userRec   = "—";
+        $userOrder = -1;
     }
 
     echo "<tr>";
