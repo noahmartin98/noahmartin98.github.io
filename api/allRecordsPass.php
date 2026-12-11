@@ -20,10 +20,11 @@ require 'functions.php';
 
 $season = $_GET['season'] ?? 'Total';
 $phase  = $_GET['phase']  ?? 'all';
+$user   = $_GET['user']   ?? 'all';
 
 require 'navbar.php';
 
-renderLeadersHeader($conn, 'Single Game Stats - Passing', 'pass_statline', $season, $phase);
+renderLeadersHeader($conn, 'Player Game Stats - Passing', 'pass_statline', $season, $phase, $user);
 ?>
 
 <table id="leaders">
@@ -51,7 +52,7 @@ renderLeadersHeader($conn, 'Single Game Stats - Passing', 'pass_statline', $seas
     <tbody>
 
 <?php
-list($where_clause, $params) = buildLeadersFilter($season, $phase);
+list($where_clause, $params) = buildLeadersFilter($season, $phase, 'game', $user);
 
 $sql = "SELECT game.game_id, game.season, game.week, game.game_date, game.ot,
         player.player_name,
