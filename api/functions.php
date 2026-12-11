@@ -298,4 +298,5 @@ function getTopRecord($conn, $table, $col, $playerPage, $scope, $whereSql, $para
                 ORDER BY val DESC, p.Player_ID ASC
                 LIMIT 25";
     }
+}
 ?>
