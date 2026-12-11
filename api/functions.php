@@ -250,4 +250,52 @@ function buildLeadersFilter($season, $phase, $alias = 'game', $user = null, $tsA
     $whereSql = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
     return [$whereSql, $params, $groupBy];
 }
+
+/**
+ * Fetches the #1 record (including all ties) for Single-Game, Single-Season, or Career.
+ */
+function getTopRecord($conn, $table, $col, $playerPage, $scope, $whereSql, $params, $isDecimal = false) {
+    if ($scope === 'game') {
+        $sql = "SELECT 
+                    p.Player_ID, p.Player_Name, tm.Abbr AS team,
+                    g.game_id, g.season, g.week,
+                    s.$col AS val
+                FROM $table s
+                INNER JOIN player p ON s.Player_ID = p.Player_ID
+                INNER JOIN team tm ON s.Team_ID = tm.Team_ID
+                INNER JOIN game g ON s.Game_ID = g.Game_ID
+                INNER JOIN team_statline ts ON s.Game_ID = ts.game_id AND s.Team_ID = ts.team_id
+                $whereSql
+                ORDER BY val DESC, g.game_id ASC
+                LIMIT 25";
+    } elseif ($scope === 'season') {
+        $sql = "SELECT 
+                    p.Player_ID, p.Player_Name,
+                    GROUP_CONCAT(DISTINCT tm.Abbr SEPARATOR '/') AS team,
+                    g.season,
+                    SUM(s.$col) AS val
+                FROM $table s
+                INNER JOIN player p ON s.Player_ID = p.Player_ID
+                INNER JOIN team tm ON s.Team_ID = tm.Team_ID
+                INNER JOIN game g ON s.Game_ID = g.Game_ID
+                INNER JOIN team_statline ts ON s.Game_ID = ts.game_id AND s.Team_ID = ts.team_id
+                $whereSql
+                GROUP BY p.Player_ID, p.Player_Name, g.season
+                ORDER BY val DESC, g.season ASC
+                LIMIT 25";
+    } else { // 'career'
+        $sql = "SELECT 
+                    p.Player_ID, p.Player_Name,
+                    GROUP_CONCAT(DISTINCT tm.Abbr SEPARATOR '/') AS team,
+                    SUM(s.$col) AS val
+                FROM $table s
+                INNER JOIN player p ON s.Player_ID = p.Player_ID
+                INNER JOIN team tm ON s.Team_ID = tm.Team_ID
+                INNER JOIN game g ON s.Game_ID = g.Game_ID
+                INNER JOIN team_statline ts ON s.Game_ID = ts.game_id AND s.Team_ID = ts.team_id
+                $whereSql
+                GROUP BY p.Player_ID, p.Player_Name
+                ORDER BY val DESC, p.Player_ID ASC
+                LIMIT 25";
+    }
 ?>
