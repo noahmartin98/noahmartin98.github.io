@@ -67,7 +67,7 @@ $allUrl = "standings.php?season=" . urlencode($season) . "&scope=all";
             <th>Diff</th>
             <th>Home</th>
             <th>Away</th>
-            <th>User (W-L-T)</th>
+            <th>as shady</th>
         </tr>
     </thead>
     <tbody>
@@ -144,9 +144,13 @@ foreach ($rows as $r) {
     $awayRec = "{$r['away_w']}-{$r['away_l']}" . ($r['away_t'] > 0 ? "-{$r['away_t']}" : "");
 
     $userGames = $r['user_w'] + $r['user_l'] + $r['user_t'];
-    $userRec   = ($userGames > 0)
-        ? "{$r['user_w']}-{$r['user_l']}" . ($r['user_t'] > 0 ? "-{$r['user_t']}" : "")
-        : "—";
+    if ($userGames > 0) {
+        $userRec    = "{$r['user_w']}-{$r['user_l']}" . ($r['user_t'] > 0 ? "-{$r['user_t']}" : "");
+        $userWinPct = ($r['user_w'] + 0.5 * $r['user_t']) / $userGames;
+    } else {
+        $userRec    = "—";
+        $userWinPct = -1; // Keeps teams with 0 user games at the bottom when sorting
+    }
 
     echo "<tr>";
     echo "<td>{$rank}</td>";
@@ -161,7 +165,7 @@ foreach ($rows as $r) {
     echo "<td>{$diffFormatted}</td>";
     echo "<td>{$homeRec}</td>";
     echo "<td>{$awayRec}</td>";
-    echo "<td>{$userRec}</td>";
+    echo "<td data-order='{$userWinPct}'>{$userRec}</td>";
     echo "</tr>";
     $rank++;
 }
