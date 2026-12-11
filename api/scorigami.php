@@ -107,6 +107,30 @@
             margin-right: 4px;
             border-radius: 3px;
         }
+        table.scorigami-grid tbody td[data-tip] {
+            position: relative;
+        }
+        
+        table.scorigami-grid tbody td[data-tip]:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1b5e20;
+            color: #ffffff;
+            border: 1px solid #ffd54f;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-weight: normal;
+            line-height: 1.4;
+            white-space: pre; /* Respects \n line breaks without wrapping any line early */
+            width: max-content;
+            z-index: 9999;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -253,7 +277,7 @@ $regUrl = "scorigami.php?phase=reg";
                     $tip = "{$w}–{$l} ({$cnt}x)\nFirst: {$firstG['matchup_str']}\n{$firstG['season']} {$firstG['week']} ({$firstG['game_date']})";
                     $clickUrl = "scorigami.php?phase=" . urlencode($phase) . "&score=" . urlencode($scoreKey) . "#scorigami-log";
                     
-                    echo "<td class='{$cls}' title='" . htmlspecialchars($tip, ENT_QUOTES) . "' onclick=\"window.location.href='{$clickUrl}'\">{$cnt}</td>";
+                    echo "<td class='{$cls}' data-tip='" . htmlspecialchars($tip, ENT_QUOTES) . "' onclick=\"window.location.href='{$clickUrl}'\">{$cnt}</td>";
                 }
             }
         }
