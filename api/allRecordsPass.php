@@ -26,11 +26,6 @@ require 'navbar.php';
 renderLeadersHeader($conn, 'Single Game Stats - Passing', 'pass_statline', $season, $phase);
 ?>
 
-<div class="flex-row" id="table-header-bar">
-    <h1>Single Game Stats - Passing</h1>
-    <?php seasonDropdownForm($allSeasons, $season, null, null, false); ?>
-</div>
-
 <table id="leaders">
     <thead>
         <tr>
