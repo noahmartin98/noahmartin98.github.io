@@ -184,7 +184,7 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
     <div class="overview-card">
         <div class="overview-card-header">
             <h3>Passing Yards</h3>
-            <a class="leader" href="/api/passingLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
+            <a class="leader" href="/api/leadersPass.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
             <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Yds</th><th>TD</th><th>INT</th></tr></thead>
@@ -214,7 +214,7 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
     <div class="overview-card">
         <div class="overview-card-header">
             <h3>Rushing Yards</h3>
-            <a class="leader" href="/api/rushingLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
+            <a class="leader" href="/api/leadersRush.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
             <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Yds</th><th>Att</th><th>TD</th></tr></thead>
@@ -244,7 +244,7 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
     <div class="overview-card">
         <div class="overview-card-header">
             <h3>Receiving Yards</h3>
-            <a class="leader" href="/api/receivingLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
+            <a class="leader" href="/api/leadersRec.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
             <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Yds</th><th>Rec</th><th>TD</th></tr></thead>
@@ -274,7 +274,7 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
     <div class="overview-card">
         <div class="overview-card-header">
             <h3>Sacks</h3>
-            <a class="leader" href="/api/defLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
+            <a class="leader" href="/api/leadersDef.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
             <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Sacks</th><th>TFL</th></tr></thead>
@@ -303,7 +303,7 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
     <div class="overview-card">
         <div class="overview-card-header">
             <h3>Interceptions</h3>
-            <a class="leader" href="/api/defLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
+            <a class="leader" href="/api/leadersDef.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
             <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>INT</th><th>PDEF</th><th>TD</th></tr></thead>
@@ -333,7 +333,7 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
     <div class="overview-card">
         <div class="overview-card-header">
             <h3>Tackles for Loss</h3>
-            <a class="leader" href="/api/defLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
+            <a class="leader" href="/api/leadersDef.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
             <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>TFL</th><th>Sacks</th></tr></thead>
