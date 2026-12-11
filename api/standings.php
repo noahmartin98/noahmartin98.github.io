@@ -82,7 +82,7 @@ if ($season !== 'Total') {
 }
 
 if ($scope === 'reg') {
-    $conditions[] = "g.week LIKE 'W%'";
+    $conditions[] = "g.week NOT IN ('WC', 'DIV', 'CC', 'SB')";
 }
 
 $whereSql = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
