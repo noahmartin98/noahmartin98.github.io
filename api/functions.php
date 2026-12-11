@@ -118,7 +118,7 @@ function getAllPlayersGames($conn, $season = 'Total', $phase = 'all') {
     }
 
     if ($phase === 'reg') {
-        $conditions[] = "g.week LIKE 'W%'";
+        $conditions[] = "g.week NOT IN ('WC', 'DIV', 'CC', 'SB')";
     } elseif ($phase === 'po') {
         $conditions[] = "g.week IN ('WC', 'DIV', 'CC', 'SB')";
     }
@@ -209,7 +209,7 @@ function buildLeadersFilter($season, $phase, $alias = 'game') {
     }
 
     if ($phase === 'reg') {
-        $conditions[] = "$alias.week LIKE 'W%'";
+        $conditions[] = "$alias.week NOT IN ('WC', 'DIV', 'CC', 'SB')";
     } elseif ($phase === 'po') {
         $conditions[] = "$alias.week IN ('WC', 'DIV', 'CC', 'SB')";
     }
