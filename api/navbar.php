@@ -40,6 +40,7 @@
                 <a href="/api/allRecordsRush.php">Rushing</a>
                 <a href="/api/allRecordsRec.php">Receiving</a>
                 <a href="/api/allRecordsDef.php">Defense</a>
+                <a href="/api/allRecordsTeam.php">Team</a>
             </div>
         </li>
 
