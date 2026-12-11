@@ -53,7 +53,7 @@ $scope = $_GET['scope'] ?? 'reg'; // 'reg' = Regular Season, 'all' = Include Pla
 
 require 'navbar.php';
 
-$weekFilterSql = ($scope === 'reg') ? " AND g.week LIKE 'W%'" : "";
+$weekFilterSql = ($scope === 'reg') ? " AND g.week NOT IN ('WC', 'DIV', 'CC', 'SB')" : "";
 
 // 1. Season Banner Info (Check if Super Bowl was played, otherwise show latest week)
 $sbStmt = $conn->prepare("
