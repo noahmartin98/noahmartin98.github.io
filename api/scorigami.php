@@ -226,7 +226,7 @@ $regUrl = "scorigami.php?phase=reg";
                     if ($selScore === $scoreKey) $cls .= ' sc-active';
 
                     $firstG = $cellGames[0];
-                    $tip = "{$w}–{$l} ({$cnt}x) — First: {$firstG['matchup_str']} ({$firstG['season']} {$firstG['week']})";
+                    $tip = "{$w}–{$l} ({$cnt}x) — First: {$firstG['matchup_str']} ({$firstG['season']} {$firstG['week']}, {$firstG['game_date']})";
                     $clickUrl = "scorigami.php?phase=" . urlencode($phase) . "&score=" . urlencode($scoreKey) . "#scorigami-log";
 
                     echo "<td class='{$cls}' title='" . htmlspecialchars($tip, ENT_QUOTES) . "' onclick=\"window.location.href='{$clickUrl}'\">{$cnt}</td>";
@@ -250,8 +250,8 @@ $regUrl = "scorigami.php?phase=reg";
 </div>
 
 <?php
-echo '<table style="width: 100%; max-width: 1050px; margin-bottom: 24px;">';
-echo '<thead><tr><th>Score</th><th>Count</th><th>First Happened</th><th>First Matchup</th><th>Latest Matchup</th></tr></thead>';
+echo '<table style="width: 100%; max-width: 1100px; margin-bottom: 24px;">';
+echo '<thead><tr><th>Score</th><th>Count</th><th>First Happened</th><th>Date</th><th>First Matchup</th><th>Latest Matchup</th></tr></thead>';
 echo '<tbody>';
 
 foreach ($recentScorigamis as $item) {
@@ -269,8 +269,9 @@ foreach ($recentScorigamis as $item) {
     echo "<td><strong>{$scoreDisplay}</strong></td>";
     echo "<td>{$cnt}</td>";
     echo "<td><a class='leader' href='{$firstUrl}'>{$first['season']} {$first['week']}</a></td>";
+    echo "<td>{$first['game_date']}</td>";
     echo "<td><a class='leader' href='{$firstUrl}'>" . htmlspecialchars($first['matchup_str']) . "</a></td>";
-    echo "<td>" . ($cnt > 1 ? "<a class='leader' href='{$lastUrl}'>" . htmlspecialchars($last['matchup_str']) . " ({$last['season']} {$last['week']})</a>" : "—") . "</td>";
+    echo "<td>" . ($cnt > 1 ? "<a class='leader' href='{$lastUrl}'>" . htmlspecialchars($last['matchup_str']) . " ({$last['season']} {$last['week']}, {$last['game_date']})</a>" : "—") . "</td>";
     echo "</tr>";
 }
 
