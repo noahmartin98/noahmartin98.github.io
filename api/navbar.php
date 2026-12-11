@@ -41,6 +41,7 @@
                 <a href="/api/allRecordsRec.php">Receiving</a>
                 <a href="/api/allRecordsDef.php">Defense</a>
                 <a href="/api/allRecordsTeam.php">Team</a>
+                <a href="/api/allRecordsGames.php">Games</a>
             </div>
         </li>
 
