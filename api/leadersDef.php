@@ -18,16 +18,12 @@ require 'databaseConnect.php';
 require 'functions.php';
 
 $season = $_GET['season'] ?? 'Total';
-
-$allSeasons = getSeasons($conn, 'rush_statline');
+$phase  = $_GET['phase']  ?? 'all';
 
 require 'navbar.php';
-?>
 
-<div class="flex-row" id="table-header-bar">
-    <h1>Defensive Leaders</h1>
-    <?php seasonDropdownForm($allSeasons, $season, null, null, false); ?>
-</div>
+renderLeadersHeader($conn, 'Defensive Leaders', 'def_statline', $season, $phase);
+?>
 
 <table id="leaders">
     <thead>
@@ -49,15 +45,8 @@ require 'navbar.php';
     <tbody>
 
 <?php
-$allGames = getAllPlayersGames($conn, $season);
-
-if ($season !== "Total") {
-    $where_clause = " WHERE game.Season = :season";
-    $group_by_season = ", game.Season";
-} else {
-    $where_clause = "";
-    $group_by_season = "";
-}
+$allGames = getAllPlayersGames($conn, $season, $phase);
+list($where_clause, $params, $group_by_season) = buildLeadersFilter($season, $phase);
 
 $sql = "SELECT player.Player_Name,
         GROUP_CONCAT(DISTINCT pos.Pos_Abbr SEPARATOR ', ') AS Poss,
@@ -72,35 +61,32 @@ $sql = "SELECT player.Player_Name,
     INNER JOIN game ON def_statline.Game_ID = game.Game_ID
     $where_clause
     GROUP BY def_statline.Player_ID $group_by_season
-    ORDER BY SUM(Sack) DESC;";
+    ORDER BY SUM(Sack) DESC, SUM(INTR) DESC, SUM(TFL) DESC;";
 
 $stmt = $conn->prepare($sql);
-
-if ($season !== "Total") {
-    $stmt->bindParam(':season', $season, PDO::PARAM_INT);
-}
-
-$stmt->execute();
+$stmt->execute($params);
 
 if ($stmt->rowCount() > 0) {
     $cur_rank = 1;
-    while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $seasonParam = ($season !== 'Total') ? "&season=" . urlencode($season) : "";
+
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $playerid = $row["Player_ID"];
         $gms      = $allGames[$playerid] ?? 0;
 
         echo "<tr>";
-        echo "<td>".$cur_rank."</td>";
-        echo "<td class='link'><a class='leader' href='/api/playerPageDef.php?playerid=" . $playerid . "'>" . $row["Player_Name"] . "</a></td>";
-        echo "<td>". $row["Poss"]."</td>";
-        echo "<td>". $row["Teams"]."</td>";
-        echo "<td>". $gms."</td>";
-        echo "<td>". $row["Sack"]."</td>";
-        echo "<td>". $row["INTR"]."</td>";
-        echo "<td>". $row["FF"]."</td>";
-        echo "<td>". $row["FR"]."</td>";
-        echo "<td>". $row["TD"]."</td>";
-        echo "<td>". $row["TFL"]."</td>";
-        echo "<td>". $row["PDEF"]."</td>";
+        echo "<td>" . $cur_rank . "</td>";
+        echo "<td class='link'><a class='leader' href='/api/playerPageDef.php?playerid=" . $playerid . $seasonParam . "'>" . $row["Player_Name"] . "</a></td>";
+        echo "<td>" . $row["Poss"] . "</td>";
+        echo "<td>" . $row["Teams"] . "</td>";
+        echo "<td>" . $gms . "</td>";
+        echo "<td>" . $row["Sack"] . "</td>";
+        echo "<td>" . $row["INTR"] . "</td>";
+        echo "<td>" . $row["FF"] . "</td>";
+        echo "<td>" . $row["FR"] . "</td>";
+        echo "<td>" . $row["TD"] . "</td>";
+        echo "<td>" . $row["TFL"] . "</td>";
+        echo "<td>" . $row["PDEF"] . "</td>";
         echo "</tr>";
         $cur_rank++;
     }
