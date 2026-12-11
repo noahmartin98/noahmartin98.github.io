@@ -108,7 +108,7 @@ function getPlayerSeasonGames($conn, $playerid) {
     return $stmt->fetchAll(PDO::FETCH_KEY_PAIR); // Returns [Season => Gms]
 }
 
-function getAllPlayersGames($conn, $season = 'Total', $phase = 'reg') {
+function getAllPlayersGames($conn, $season = 'Total', $phase = 'all') {
     $conditions = [];
     $params = [];
 
