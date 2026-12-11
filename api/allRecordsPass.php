@@ -24,7 +24,7 @@ $user   = $_GET['user']   ?? 'all';
 
 require 'navbar.php';
 
-renderLeadersHeader($conn, 'Player Game Stats - Passing', 'pass_statline', $season, $phase, $user);
+renderLeadersHeader($conn, 'Single Game Stats - Passing', 'pass_statline', $season, $phase, $user);
 ?>
 
 <table id="leaders">
