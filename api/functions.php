@@ -298,5 +298,40 @@ function getTopRecord($conn, $table, $col, $playerPage, $scope, $whereSql, $para
                 ORDER BY val DESC, p.Player_ID ASC
                 LIMIT 25";
     }
+    $stmt = $conn->prepare($sql);
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (empty($rows) || (float)$rows[0]['val'] <= 0) {
+        return "—";
+    }
+
+    $topVal = (float)$rows[0]['val'];
+    $formattedVal = $isDecimal ? number_format($topVal, 1) : number_format($topVal);
+
+    // Collect every row tied at the #1 value
+    $ties = [];
+    foreach ($rows as $r) {
+        if (abs((float)$r['val'] - $topVal) < 0.0001) {
+            $pUrl = "/api/{$playerPage}?playerid=" . urlencode($r['Player_ID']);
+            $playerLink = "<a class='leader' href='{$pUrl}'>" . htmlspecialchars($r['Player_Name']) . "</a>";
+
+            if ($scope === 'game') {
+                $gUrl = "/api/gamePage.php?gameid=" . urlencode($r['game_id']);
+                $meta = "{$r['team']}, <a class='leader' href='{$gUrl}'>{$r['season']} {$r['week']}</a>";
+            } elseif ($scope === 'season') {
+                $meta = "{$r['team']}, {$r['season']}";
+            } else {
+                $meta = "{$r['team']}";
+            }
+
+            $ties[] = "{$playerLink} <span style='font-size:0.85em; color:#555;'>({$meta})</span>";
+        } else {
+            break;
+        }
+    }
+    $tieBadge = (count($ties) > 1) ? " <span style='font-size:0.8em; color:#1b5e20;'>(" . count($ties) . "-way tie)</span>" : "";
+    return "<strong>{$formattedVal}</strong>{$tieBadge}<br>" . implode("<br>", $ties);
 }
+
 ?>
