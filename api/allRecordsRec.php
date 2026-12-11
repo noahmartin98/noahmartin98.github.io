@@ -22,7 +22,7 @@ $phase  = $_GET['phase']  ?? 'all';
 
 require 'navbar.php';
 
-renderLeadersHeader($conn, 'Player Game Stats - Receiving', 'rec_statline', $season, $phase);
+renderLeadersHeader($conn, 'Single Game Stats - Receiving', 'rec_statline', $season, $phase);
 ?>
 
 <table id="leaders">
