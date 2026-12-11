@@ -28,7 +28,7 @@ if ($userFilter === 'shady') {
 }
 
 if ($phaseFilter === 'reg') {
-    $conditions[] = "g.week LIKE 'W%'";
+    $conditions[] = "g.week NOT IN ('WC', 'DIV', 'CC', 'SB')";
 } elseif ($phaseFilter === 'po') {
     $conditions[] = "g.week IN ('WC', 'DIV', 'CC', 'SB')";
 }
