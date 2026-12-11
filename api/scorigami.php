@@ -174,17 +174,15 @@ $maxL = 35;
 foreach ($games as $g) {
     $aScore = (int)$g['away_score'];
     $hScore = (int)$g['home_score'];
-    $awayShort = trim($g['away_short']);
-    $homeShort = trim($g['home_short']);
 
     if ($aScore >= $hScore) {
         $wScore = $aScore;
         $lScore = $hScore;
-        $matchup = "{$awayShort} {$aScore}, {$homeShort} {$hScore}";
+        $matchup = "{$g['away_short']} {$aScore}, {$g['home_short']} {$hScore}";
     } else {
         $wScore = $hScore;
         $lScore = $aScore;
-        $matchup = "{$homeShort} {$hScore}, {$awayShort} {$aScore}";
+        $matchup = "{$g['home_short']} {$hScore}, {$g['away_short']} {$aScore}";
     }
 
     if ($wScore > $maxW) $maxW = $wScore;
