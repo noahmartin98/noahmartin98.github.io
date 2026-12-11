@@ -75,6 +75,8 @@ $progStmt = $conn->prepare("SELECT COUNT(*) AS total_games, MAX(game_id) AS last
 $progStmt->execute([':season' => $season]);
 $prog = $progStmt->fetch(PDO::FETCH_ASSOC);
 
+$allGames = getAllPlayersGames($conn, $season, $scope);
+
 // Helper to fetch Top 5 players for any stat
 function getTop5Players($conn, $table, $orderCol, $extraColsSql, $playerPage, $season, $weekFilterSql) {
     $sql = "SELECT 
@@ -185,18 +187,25 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
             <a class="leader" href="/api/passingLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
-            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Yds</th><th>TD</th><th>INT</th></tr></thead>
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Yds</th><th>TD</th><th>INT</th></tr></thead>
             <tbody>
-                <?php $rk = 1; foreach ($topPass as $r): ?>
-                    <tr>
-                        <td><?php echo $rk++; ?></td>
-                        <td class="link"><a class="leader" href="/api/playerPagePass.php?playerid=<?php echo $r['Player_ID']; ?>&season=<?php echo urlencode($season); ?>"><?php echo htmlspecialchars($r['Player_Name']); ?></a></td>
-                        <td><?php echo $r['team']; ?></td>
-                        <td><strong><?php echo number_format($r['Yds']); ?></strong></td>
-                        <td><?php echo $r['TD']; ?></td>
-                        <td><?php echo $r['INTR']; ?></td>
-                    </tr>
-                <?php endforeach; ?>
+                <?php
+                $rk = 1;
+                foreach ($topPass as $r) {
+                    $gp = $allGames[$r['Player_ID']] ?? 0;
+                    $pUrl = "/api/playerPagePass.php?playerid={$r['Player_ID']}&season=" . urlencode($season);
+                    echo "<tr>
+                            <td>{$rk}</td>
+                            <td class='link'><a class='leader' href='{$pUrl}'>" . htmlspecialchars($r['Player_Name']) . "</a></td>
+                            <td>{$r['team']}</td>
+                            <td>{$gp}</td>
+                            <td><strong>" . number_format($r['Yds']) . "</strong></td>
+                            <td>{$r['TD']}</td>
+                            <td>{$r['INTR']}</td>
+                          </tr>";
+                    $rk++;
+                }
+                ?>
             </tbody>
         </table>
     </div>
@@ -208,16 +217,18 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
             <a class="leader" href="/api/rushingLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
-            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Yds</th><th>Att</th><th>TD</th></tr></thead>
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Yds</th><th>Att</th><th>TD</th></tr></thead>
             <tbody>
                 <?php
                 $rk = 1;
                 foreach ($topRush as $r) {
+                    $gp = $allGames[$r['Player_ID']] ?? 0;
                     $pUrl = "/api/playerPageRush.php?playerid={$r['Player_ID']}&season=" . urlencode($season);
                     echo "<tr>
                             <td>{$rk}</td>
                             <td class='link'><a class='leader' href='{$pUrl}'>" . htmlspecialchars($r['Player_Name']) . "</a></td>
                             <td>{$r['team']}</td>
+                            <td>{$gp}</td>
                             <td><strong>" . number_format($r['Yds']) . "</strong></td>
                             <td>{$r['Att']}</td>
                             <td>{$r['TD']}</td>
@@ -236,16 +247,18 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
             <a class="leader" href="/api/receivingLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
-            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Yds</th><th>Rec</th><th>TD</th></tr></thead>
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Yds</th><th>Rec</th><th>TD</th></tr></thead>
             <tbody>
                 <?php
                 $rk = 1;
                 foreach ($topRec as $r) {
+                    $gp = $allGames[$r['Player_ID']] ?? 0;
                     $pUrl = "/api/playerPageRec.php?playerid={$r['Player_ID']}&season=" . urlencode($season);
                     echo "<tr>
                             <td>{$rk}</td>
                             <td class='link'><a class='leader' href='{$pUrl}'>" . htmlspecialchars($r['Player_Name']) . "</a></td>
                             <td>{$r['team']}</td>
+                            <td>{$gp}</td>
                             <td><strong>" . number_format($r['Yds']) . "</strong></td>
                             <td>{$r['Rec']}</td>
                             <td>{$r['TD']}</td>
@@ -264,16 +277,18 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
             <a class="leader" href="/api/defLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
-            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Sacks</th><th>TFL</th></tr></thead>
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>Sacks</th><th>TFL</th></tr></thead>
             <tbody>
                 <?php
                 $rk = 1;
                 foreach ($topSack as $r) {
+                    $gp = $allGames[$r['Player_ID']] ?? 0;
                     $pUrl = "/api/playerPageDef.php?playerid={$r['Player_ID']}&season=" . urlencode($season);
                     echo "<tr>
                             <td>{$rk}</td>
                             <td class='link'><a class='leader' href='{$pUrl}'>" . htmlspecialchars($r['Player_Name']) . "</a></td>
                             <td>{$r['team']}</td>
+                            <td>{$gp}</td>
                             <td><strong>" . number_format($r['Sack'], 1) . "</strong></td>
                             <td>{$r['TFL']}</td>
                           </tr>";
@@ -291,16 +306,18 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
             <a class="leader" href="/api/defLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
-            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>INT</th><th>PDEF</th><th>TD</th></tr></thead>
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>INT</th><th>PDEF</th><th>TD</th></tr></thead>
             <tbody>
                 <?php
                 $rk = 1;
                 foreach ($topInt as $r) {
+                    $gp = $allGames[$r['Player_ID']] ?? 0;
                     $pUrl = "/api/playerPageDef.php?playerid={$r['Player_ID']}&season=" . urlencode($season);
                     echo "<tr>
                             <td>{$rk}</td>
                             <td class='link'><a class='leader' href='{$pUrl}'>" . htmlspecialchars($r['Player_Name']) . "</a></td>
                             <td>{$r['team']}</td>
+                            <td>{$gp}</td>
                             <td><strong>{$r['INTR']}</strong></td>
                             <td>{$r['PDEF']}</td>
                             <td>{$r['TD']}</td>
@@ -319,16 +336,18 @@ $allUrl = "seasonOverview.php?season=" . urlencode($season) . "&scope=all";
             <a class="leader" href="/api/defLeaders.php?season=<?php echo urlencode($season); ?>">Full Leaders →</a>
         </div>
         <table>
-            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>TFL</th><th>Sacks</th></tr></thead>
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>TFL</th><th>Sacks</th></tr></thead>
             <tbody>
                 <?php
                 $rk = 1;
                 foreach ($topTfl as $r) {
+                    $gp = $allGames[$r['Player_ID']] ?? 0;
                     $pUrl = "/api/playerPageDef.php?playerid={$r['Player_ID']}&season=" . urlencode($season);
                     echo "<tr>
                             <td>{$rk}</td>
                             <td class='link'><a class='leader' href='{$pUrl}'>" . htmlspecialchars($r['Player_Name']) . "</a></td>
                             <td>{$r['team']}</td>
+                            <td>{$gp}</td>
                             <td><strong>{$r['TFL']}</strong></td>
                             <td>" . number_format($r['Sack'], 1) . "</td>
                           </tr>";
