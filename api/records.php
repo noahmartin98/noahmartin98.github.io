@@ -132,7 +132,7 @@ $sections = [
         'table'       => 'pass_statline',
         'playerPage'  => 'playerPagePass.php',
         'gameLink'    => '/api/allRecordsPass.php',
-        'seasonLink'  => '/api/passingLeaders.php',
+        'seasonLink'  => '/api/leadersPass.php',
         'stats'       => [
             ['label' => 'Passing Yards',      'col' => 'Yds',  'dec' => false],
             ['label' => 'Passing Touchdowns', 'col' => 'TD',   'dec' => false],
@@ -146,7 +146,7 @@ $sections = [
         'table'       => 'rush_statline',
         'playerPage'  => 'playerPageRush.php',
         'gameLink'    => '/api/allRecordsRush.php',
-        'seasonLink'  => '/api/rushingLeaders.php',
+        'seasonLink'  => '/api/leadersRush.php',
         'stats'       => [
             ['label' => 'Rushing Yards',      'col' => 'Yds', 'dec' => false],
             ['label' => 'Rushing Touchdowns', 'col' => 'TD',  'dec' => false],
@@ -158,7 +158,7 @@ $sections = [
         'table'       => 'rec_statline',
         'playerPage'  => 'playerPageRec.php',
         'gameLink'    => '/api/allRecordsRec.php',
-        'seasonLink'  => '/api/receivingLeaders.php',
+        'seasonLink'  => '/api/leadersRec.php',
         'stats'       => [
             ['label' => 'Receiving Yards',      'col' => 'Yds', 'dec' => false],
             ['label' => 'Receiving Touchdowns', 'col' => 'TD',  'dec' => false],
@@ -170,7 +170,7 @@ $sections = [
         'table'       => 'def_statline',
         'playerPage'  => 'playerPageDef.php',
         'gameLink'    => '/api/allRecordsDef.php',
-        'seasonLink'  => '/api/defLeaders.php',
+        'seasonLink'  => '/api/leadersDef.php',
         'stats'       => [
             ['label' => 'Sacks',               'col' => 'Sack', 'dec' => true],
             ['label' => 'Interceptions',       'col' => 'INTR', 'dec' => false],
