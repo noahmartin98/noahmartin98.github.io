@@ -125,6 +125,11 @@ switch ($path) {
     case '/standings':
         include __DIR__ . '/standings.php';
         break;
+
+    case '/api/records.php':
+    case '/records':
+        include __DIR__ . '/records.php';
+        break;
   
 
     // Add a case block for each of your other PHP files here...
