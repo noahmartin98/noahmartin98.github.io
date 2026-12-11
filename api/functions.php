@@ -175,4 +175,47 @@ function renderPlayerStatTabs($conn, $playerid, $activeTab, $season = 'Total') {
     echo "</div>";
 }
 
+function renderLeadersHeader($conn, $title, $statTable, $season, $phase) {
+    $allSeasons = getSeasons($conn, $statTable);
+    $pageName   = basename($_SERVER['PHP_SELF']);
+
+    $allUrl = "$pageName?season=" . urlencode($season) . "&phase=all";
+    $poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po";
+    $regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg";
+    ?>
+    <div class="flex-row" id="table-header-bar">
+        <h1><?php echo htmlspecialchars($title); ?></h1>
+
+        <?php seasonDropdownForm($allSeasons, $season, 'phase', $phase, false); ?>
+
+        <div style="display:flex; gap:6px;">
+            <a class="stat-tab <?php echo ($phase === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Both</a>
+            <a class="stat-tab <?php echo ($phase === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs</a>
+            <a class="stat-tab <?php echo ($phase === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season</a>
+        </div>
+    </div>
+    <?php
+}
+
+function buildLeadersFilter($season, $phase, $alias = 'game') {
+    $conditions = [];
+    $params     = [];
+    $groupBy    = "";
+
+    if ($season !== "Total") {
+        $conditions[]      = "$alias.Season = :season";
+        $params[':season'] = $season;
+        $groupBy           = ", $alias.Season";
+    }
+
+    if ($phase === 'reg') {
+        $conditions[] = "$alias.week LIKE 'W%'";
+    } elseif ($phase === 'po') {
+        $conditions[] = "$alias.week IN ('WC', 'DIV', 'CC', 'SB')";
+    }
+
+    $whereSql = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
+    return [$whereSql, $params, $groupBy];
+}
+
 ?>
