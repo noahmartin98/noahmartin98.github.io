@@ -56,20 +56,32 @@
             background-color: #fafafa !important;
         }
         table.scorigami-grid tbody td.sc-1 {
-            background-color: #ffd54f !important; /* Gold for 1-time Scorigami */
+            background-color: #ffd54f !important; /* Gold: 1 game (Scorigami!) */
             color: #1b5e20 !important;
             font-weight: bold;
             cursor: pointer;
         }
         table.scorigami-grid tbody td.sc-2-3 {
-            background-color: #81c784 !important;
+            background-color: #a5d6a7 !important; /* Soft Mint: 2–3 games */
             color: #0d3b12 !important;
             font-weight: bold;
             cursor: pointer;
         }
-        table.scorigami-grid tbody td.sc-4plus {
-            background-color: #04AA6D !important;
+        table.scorigami-grid tbody td.sc-4-6 {
+            background-color: #4caf50 !important; /* Medium Green: 4–6 games */
             color: #ffffff !important;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        table.scorigami-grid tbody td.sc-7-9 {
+            background-color: #04AA6D !important; /* Vibrant Emerald: 7–9 games */
+            color: #ffffff !important;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        table.scorigami-grid tbody td.sc-10plus {
+            background-color: #1b5e20 !important; /* Deep Forest Green: 10+ games */
+            color: #ffd54f !important;            /* Gold text so high counts pop */
             font-weight: bold;
             cursor: pointer;
         }
