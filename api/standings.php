@@ -181,9 +181,9 @@ foreach ($rows as $r) {
     echo "<td>{$r['pf']}</td>";
     echo "<td>{$r['pa']}</td>";
     echo "<td>{$diffFormatted}</td>";
-    echo "<td>{$homeRec}</td>";
-    echo "<td>{$awayRec}</td>";
-    echo "<td data-order='{$userWinPct}'>{$userRec}</td>";
+    echo "<td data-order='{$homeOrder}'>{$homeRec}</td>";
+    echo "<td data-order='{$awayOrder}'>{$awayRec}</td>";
+    echo "<td data-order='{$userOrder}'>{$userRec}</td>";
     echo "</tr>";
     $rank++;
 }
