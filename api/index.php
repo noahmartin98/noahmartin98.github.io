@@ -21,9 +21,9 @@ switch ($path) {
         include __DIR__ . '/databaseConnect.php';
         break;
 
-    case '/api/defLeaders.php':
-    case '/defLeaders':
-        include __DIR__ . '/defLeaders.php';
+    case '/api/leadersDef.php':
+    case '/leadersDef':
+        include __DIR__ . '/leadersDef.php';
         break;
 
     case '/api/gamePage.php':
@@ -36,9 +36,9 @@ switch ($path) {
         include __DIR__ . '/navbar.php';
         break;
 
-    case '/api/passingLeaders.php':
-    case '/passingLeaders':
-        include __DIR__ . '/passingLeaders.php';
+    case '/api/leadersPass.php':
+    case '/leadersPass':
+        include __DIR__ . '/leadersPass.php';
         break;
 
     case '/api/playerPageDef.php':
@@ -61,14 +61,14 @@ switch ($path) {
         include __DIR__ . '/playerPageRush.php';
         break;
 
-    case '/api/receivingLeaders.php':
-    case '/receivingLeaders':
-        include __DIR__ . '/receivingLeaders.php';
+    case '/api/leadersRec.php':
+    case '/leadersRec':
+        include __DIR__ . '/leadersRec.php';
         break;
 
-    case '/api/rushingLeaders.php':
-    case '/rushingLeaders':
-        include __DIR__ . '/rushingLeaders.php';
+    case '/api/leadersRush.php':
+    case '/leadersRush':
+        include __DIR__ . '/leadersRush.php';
         break;
 
     case '/api/scoreboard.php':
