@@ -31,6 +31,7 @@
             </div>
         </li>
 
+        <li><a href="/api/seasonOverview.php">Season</a></li>
         <li><a href="/api/records.php">Record Book</a></li>
         <li class="dropdown">
             <a href="#">Game Records ▾</a>
