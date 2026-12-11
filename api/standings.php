@@ -22,13 +22,14 @@ $allSeasons = getSeasons($conn, 'game');
 $defaultSeason = !empty($allSeasons) ? end($allSeasons) : 'Total';
 
 $season = $_GET['season'] ?? $defaultSeason;
-$scope  = $_GET['scope'] ?? 'reg'; // 'reg' = Regular Season Only, 'all' = Include Playoffs
+$scope  = $_GET['scope']  ?? 'all'; // 'all' = Overall (default), 'po' = Playoffs Only, 'reg' = Regular Season Only
 
 require 'navbar.php';
 
 // Build toggle URLs preserving the currently selected season
-$regUrl = "standings.php?season=" . urlencode($season) . "&scope=reg";
 $allUrl = "standings.php?season=" . urlencode($season) . "&scope=all";
+$poUrl  = "standings.php?season=" . urlencode($season) . "&scope=po";
+$regUrl = "standings.php?season=" . urlencode($season) . "&scope=reg";
 ?>
 
 <div class="flex-row" id="table-header-bar">
@@ -47,8 +48,9 @@ $allUrl = "standings.php?season=" . urlencode($season) . "&scope=all";
     </form>
 
     <div style="display:flex; gap:6px;">
-        <a class="stat-tab <?php echo ($scope === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season</a>
-        <a class="stat-tab <?php echo ($scope === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Include Playoffs</a>
+        <a class="stat-tab <?php echo ($scope === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Overall</a>
+        <a class="stat-tab <?php echo ($scope === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs Only</a>
+        <a class="stat-tab <?php echo ($scope === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season Only</a>
     </div>
 </div>
 
@@ -83,6 +85,8 @@ if ($season !== 'Total') {
 
 if ($scope === 'reg') {
     $conditions[] = "g.week NOT IN ('WC', 'DIV', 'CC', 'SB')";
+} elseif ($scope === 'po') {
+    $conditions[] = "g.week IN ('WC', 'DIV', 'CC', 'SB')";
 }
 
 $whereSql = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
