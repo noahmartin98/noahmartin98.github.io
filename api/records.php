@@ -40,9 +40,6 @@ function buildFilterUrl($user, $phase) {
     return "records.php?user=" . urlencode($user) . "&phase=" . urlencode($phase);
 }
 
-    $tieBadge = (count($ties) > 1) ? " <span style='font-size:0.8em; color:#1b5e20;'>(" . count($ties) . "-way tie)</span>" : "";
-    return "<strong>{$formattedVal}</strong>{$tieBadge}<br>" . implode("<br>", $ties);
-
 // Define all record book sections and stat rows
 $sections = [
     [
