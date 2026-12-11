@@ -175,29 +175,55 @@ function renderPlayerStatTabs($conn, $playerid, $activeTab, $season = 'Total') {
     echo "</div>";
 }
 
-function renderLeadersHeader($conn, $title, $statTable, $season, $phase) {
+function renderLeadersHeader($conn, $title, $statTable, $season, $phase, $user = null) {
     $allSeasons = getSeasons($conn, $statTable);
     $pageName   = basename($_SERVER['PHP_SELF']);
 
-    $allUrl = "$pageName?season=" . urlencode($season) . "&phase=all";
-    $poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po";
-    $regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg";
+    $userQuery = ($user !== null) ? "&user=" . urlencode($user) : "";
+
+    $allUrl = "$pageName?season=" . urlencode($season) . "&phase=all{$userQuery}";
+    $poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po{$userQuery}";
+    $regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg{$userQuery}";
     ?>
-    <div class="flex-row" id="table-header-bar">
+    <div class="flex-row" id="table-header-bar" style="flex-wrap: wrap; gap: 12px;">
         <h1><?php echo htmlspecialchars($title); ?></h1>
 
-        <?php seasonDropdownForm($allSeasons, $season, 'phase', $phase, false); ?>
+        <form method="get">
+            <input type="hidden" name="phase" value="<?php echo htmlspecialchars($phase); ?>">
+            <?php if ($user !== null): ?>
+                <input type="hidden" name="user" value="<?php echo htmlspecialchars($user); ?>">
+            <?php endif; ?>
+            <select class="season-select" name="season" onchange="this.form.submit()">
+                <option value="Total" <?php if ($season === 'Total') echo 'selected'; ?>>All Seasons</option>
+                <?php foreach ($allSeasons as $yr): ?>
+                    <option value="<?php echo $yr; ?>" <?php if ($season == $yr) echo 'selected'; ?>>
+                        <?php echo $yr; ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </form>
 
         <div style="display:flex; gap:6px;">
             <a class="stat-tab <?php echo ($phase === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Both</a>
             <a class="stat-tab <?php echo ($phase === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs</a>
             <a class="stat-tab <?php echo ($phase === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season</a>
         </div>
+
+        <?php if ($user !== null): ?>
+            <?php
+            $baseUserUrl = "$pageName?season=" . urlencode($season) . "&phase=" . urlencode($phase);
+            ?>
+            <div style="display:flex; gap:6px;">
+                <a class="stat-tab <?php echo ($user === 'all') ? 'active' : ''; ?>" href="<?php echo $baseUserUrl; ?>&user=all">All Users</a>
+                <a class="stat-tab <?php echo ($user === 'shady') ? 'active' : ''; ?>" href="<?php echo $baseUserUrl; ?>&user=shady">shady</a>
+                <a class="stat-tab <?php echo ($user === 'CPU') ? 'active' : ''; ?>" href="<?php echo $baseUserUrl; ?>&user=CPU">CPU</a>
+            </div>
+        <?php endif; ?>
     </div>
     <?php
 }
 
-function buildLeadersFilter($season, $phase, $alias = 'game') {
+function buildLeadersFilter($season, $phase, $alias = 'game', $user = null, $tsAlias = 'ts') {
     $conditions = [];
     $params     = [];
     $groupBy    = "";
@@ -214,8 +240,12 @@ function buildLeadersFilter($season, $phase, $alias = 'game') {
         $conditions[] = "$alias.week IN ('WC', 'DIV', 'CC', 'SB')";
     }
 
+    if ($user === 'shady' || $user === 'CPU') {
+        $conditions[]         = "$tsAlias.team_user = :team_user";
+        $params[':team_user'] = $user;
+    }
+
     $whereSql = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
     return [$whereSql, $params, $groupBy];
 }
-
 ?>
