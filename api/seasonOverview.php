@@ -3,38 +3,6 @@
 <head>
     <link rel="stylesheet" href="../mystyle.css">
     <title>Season Overview</title>
-    <style>
-        .overview-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
-            gap: 20px;
-            max-width: 1150px;
-            margin-top: 16px;
-        }
-        .overview-card {
-            background: #ffffff;
-            border: 1px solid #c8e6c9;
-            border-radius: 8px;
-            padding: 12px 14px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
-        .overview-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            border-bottom: 2px solid #04AA6D;
-            padding-bottom: 4px;
-        }
-        .overview-card-header h3 {
-            margin: 0;
-            color: #1b5e20;
-        }
-        .overview-card table {
-            width: 100%;
-            margin: 0;
-        }
-    </style>
 </head>
 <body>
 
