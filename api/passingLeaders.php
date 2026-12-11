@@ -18,17 +18,29 @@ require 'databaseConnect.php';
 require 'functions.php';
 
 $season = $_GET['season'] ?? 'Total';
-
+$phase  = $_GET['phase'] ?? 'reg'; // 'reg' = Regular Season, 'po' = Playoffs, 'all' = Both
 $allSeasons = getSeasons($conn, 'pass_statline');
 
 require 'navbar.php';
+
+$pageName = basename($_SERVER['PHP_SELF']);
+$regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg";
+$poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po";
+$allUrl = "$pageName?season=" . urlencode($season) . "&phase=all";
 ?>
 
 <div class="flex-row" id="table-header-bar">
     <h1>Passing Leaders</h1>
-    <?php seasonDropdownForm($allSeasons, $season, null, null, false); ?>
-</div>
 
+    <?php seasonDropdownForm($allSeasons, $season, 'phase', $phase, false); ?>
+
+    <div style="display:flex; gap:6px;">
+        <a class="stat-tab <?php echo ($phase === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season</a>
+        <a class="stat-tab <?php echo ($phase === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs</a>
+        <a class="stat-tab <?php echo ($phase === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Both</a>
+    </div>
+</div>
+	
 <table id="leaders">
     <thead>
         <tr>
@@ -52,17 +64,26 @@ require 'navbar.php';
 
 <?php
 // 1. Fetch true team games played for all players in one query
-$allGames = getAllPlayersGames($conn, $season);
+$allGames = getAllPlayersGames($conn, $season, $phase);
+
+$conditions = [];
+$params = [];
+$group_by_season = "";
 
 if ($season !== "Total") {
-    $where_clause = " WHERE game.Season = :season";
+    $conditions[] = "game.Season = :season";
+    $params[':season'] = $season;
     $group_by_season = ", game.Season";
-} else {
-    $where_clause = "";
-    $group_by_season = "";
 }
 
-// 2. Pure sums only — all rate stats calculated cleanly in PHP
+if ($phase === 'reg') {
+    $conditions[] = "game.week LIKE 'W%'";
+} elseif ($phase === 'po') {
+    $conditions[] = "game.week IN ('WC', 'DIV', 'CC', 'SB')";
+}
+
+$where_clause = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
+
 $sql = "SELECT player.Player_Name, 
         GROUP_CONCAT(DISTINCT pos.Pos_Abbr SEPARATOR ', ') AS Poss, 
         GROUP_CONCAT(DISTINCT team.Abbr SEPARATOR ', ') AS Teams, 
@@ -78,10 +99,7 @@ $sql = "SELECT player.Player_Name,
     ORDER BY SUM(Yds) DESC;";
 
 $stmt = $conn->prepare($sql);
-if ($season !== "Total") {
-    $stmt->bindParam(':season', $season, PDO::PARAM_INT);
-}
-$stmt->execute();
+$stmt->execute($params);
 
 if ($stmt->rowCount() > 0) {
     $cur_rank = 1;
