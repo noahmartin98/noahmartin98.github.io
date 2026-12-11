@@ -226,9 +226,9 @@ $regUrl = "scorigami.php?phase=reg";
                     if ($selScore === $scoreKey) $cls .= ' sc-active';
 
                     $firstG = $cellGames[0];
-                    $tip = "{$w}–{$l} ({$cnt}x) — First: {$firstG['matchup_str']} ({$firstG['season']} {$firstG['week']}, {$firstG['game_date']})";
+                    $tip = "{$w}–{$l} ({$cnt}x)\nFirst: {$firstG['matchup_str']}\n{$firstG['season']} {$firstG['week']} ({$firstG['game_date']})";
                     $clickUrl = "scorigami.php?phase=" . urlencode($phase) . "&score=" . urlencode($scoreKey) . "#scorigami-log";
-
+                    
                     echo "<td class='{$cls}' title='" . htmlspecialchars($tip, ENT_QUOTES) . "' onclick=\"window.location.href='{$clickUrl}'\">{$cnt}</td>";
                 }
             }
