@@ -3,10 +3,10 @@
 <nav class="navbar">
     <ul class="nav-links">
         <li><a href="../home.html">Home</a></li>
-        <li><a href="/api/leadersPassing.php">Passing</a></li>
-        <li><a href="/api/rushingLeaders.php">Rushing</a></li>
-        <li><a href="/api/receivingLeaders.php">Receiving</a></li>
-        <li><a href="/api/defLeaders.php">Defense</a></li>
+        <li><a href="/api/leadersPass.php">Passing</a></li>
+        <li><a href="/api/leadersRush.php">Rushing</a></li>
+        <li><a href="/api/leadersRec.php">Receiving</a></li>
+        <li><a href="/api/leadersDef.php">Defense</a></li>
         <li>
             <a href="/api/scoreboard.php<?= $season ? '?season=' . urlencode($season) : '' ?>">
                 Scores
