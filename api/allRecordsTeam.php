@@ -21,10 +21,11 @@ require 'functions.php';
 
 $season = $_GET['season'] ?? 'Total';
 $phase  = $_GET['phase']  ?? 'all';
+$user   = $_GET['user']   ?? 'all';
 
 require 'navbar.php';
 
-renderLeadersHeader($conn, 'Team Game Stats', 'game', $season, $phase);
+renderLeadersHeader($conn, 'Team Game Stats', 'game', $season, $phase, $user);
 ?>
 
 <table id="leaders">
@@ -56,11 +57,11 @@ renderLeadersHeader($conn, 'Team Game Stats', 'game', $season, $phase);
     <tbody>
 
 <?php
-list($where_clause, $params) = buildLeadersFilter($season, $phase, 'g');
+list($where_clause, $params) = buildLeadersFilter($season, $phase, 'g', $user, 't1');
 
 $sql = "SELECT 
             g.game_id, g.season, g.week, g.game_date, g.ot,
-            tm1.Team_ID AS team_id, tm1.Abbr AS team,
+            tm1.Team_ID AS team_id, tm1.Short AS team_short,
             tm2.Abbr AS opp,
             t1.home_away, t1.team_user,
             t1.score AS pts, t2.score AS opp_pts,
@@ -93,7 +94,6 @@ if ($stmt->rowCount() > 0) {
         $totYds  = (int)$row['rush'] + (int)$row['pass'];
         $oppStr  = ($row['home_away'] === 'Away' ? '@ ' : 'vs ') . $row['opp'];
 
-        // Sortable ratio formats
         $thirdPct = ($row['att3'] > 0) ? ($row['conv3'] / $row['att3']) : -1;
         $thirdStr = "{$row['conv3']}/{$row['att3']}";
 
@@ -109,9 +109,9 @@ if ($stmt->rowCount() > 0) {
         echo "<td>{$row['game_date']}</td>";
         echo "<td>{$row['team_user']}</td>";
         echo "<td>{$row['ot']}</td>";
-        echo "<td class='link'><a class='leader' href='/api/teamPage.php?teamid={$teamid}{$seasonParam}'>{$row['team']}</a></td>";
+        echo "<td class='link'><a class='leader' href='/api/teamPage.php?teamid={$teamid}{$seasonParam}'>" . htmlspecialchars($row['team_short']) . "</a></td>";
         echo "<td>{$oppStr}</td>";
-        echo "<td><strong>{$row['pts']}</strong></td>";
+        echo "<td>{$row['pts']}</td>";
         echo "<td>{$row['opp_pts']}</td>";
         echo "<td>{$totYds}</td>";
         echo "<td>{$row['pass']}</td>";
