@@ -205,9 +205,11 @@ $regUrl = "scorigami.php?phase=reg";
 <!-- Color Legend -->
 <div class="legend-row">
     <span><span class="legend-box" style="background:#ffd54f;"></span> 1 Game (Scorigami!)</span>
-    <span><span class="legend-box" style="background:#81c784;"></span> 2–3 Games</span>
-    <span><span class="legend-box" style="background:#04AA6D;"></span> 4+ Games</span>
-    <span><span class="legend-box" style="background:#263238;"></span> Impossible Score</span>
+    <span><span class="legend-box" style="background:#a5d6a7;"></span> 2–3</span>
+    <span><span class="legend-box" style="background:#4caf50;"></span> 4–6</span>
+    <span><span class="legend-box" style="background:#04AA6D;"></span> 7–9</span>
+    <span><span class="legend-box" style="background:#1b5e20;"></span> 10+</span>
+    <span><span class="legend-box" style="background:#263238;"></span> Impossible</span>
     <span style="color:#555;"><em>(Click any colored square to filter the game log below)</em></span>
 </div>
 
@@ -234,7 +236,17 @@ $regUrl = "scorigami.php?phase=reg";
                 if ($cnt === 0) {
                     echo "<td class='sc-empty' title='{$w}–{$l}: Never happened'></td>";
                 } else {
-                    $cls = ($cnt === 1) ? 'sc-1' : (($cnt <= 3) ? 'sc-2-3' : 'sc-4plus');
+                    if ($cnt === 1) {
+                        $cls = 'sc-1';
+                    } elseif ($cnt <= 3) {
+                        $cls = 'sc-2-3';
+                    } elseif ($cnt <= 6) {
+                        $cls = 'sc-4-6';
+                    } elseif ($cnt <= 9) {
+                        $cls = 'sc-7-9';
+                    } else {
+                        $cls = 'sc-10plus';
+                    }
                     if ($selScore === $scoreKey) $cls .= ' sc-active';
 
                     $firstG = $cellGames[0];
