@@ -10,7 +10,7 @@
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 
 <script src="../myjavascript.js"></script>
-<title>Player Game Stats - Rushing</title>
+<title>Single Game Stats - Rushing</title>
 </head>
 <body>
 
@@ -23,7 +23,7 @@ $phase  = $_GET['phase']  ?? 'all';
 
 require 'navbar.php';
 
-renderLeadersHeader($conn, 'Player Game Stats - Rushing', 'rush_statline', $season, $phase);
+renderLeadersHeader($conn, 'Single Game Stats - Rushing', 'rush_statline', $season, $phase);
 ?>
 
 <table id="leaders">
