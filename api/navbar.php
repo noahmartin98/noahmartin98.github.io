@@ -3,7 +3,7 @@
 <nav class="navbar">
     <ul class="nav-links">
         <li><a href="../home.html">Home</a></li>
-        <li><a href="/api/passingLeaders.php">Passing</a></li>
+        <li><a href="/api/leadersPassing.php">Passing</a></li>
         <li><a href="/api/rushingLeaders.php">Rushing</a></li>
         <li><a href="/api/receivingLeaders.php">Receiving</a></li>
         <li><a href="/api/defLeaders.php">Defense</a></li>
