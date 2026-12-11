@@ -18,15 +18,15 @@ require 'databaseConnect.php';
 require 'functions.php';
 
 $season = $_GET['season'] ?? 'Total';
-$phase  = $_GET['phase'] ?? 'reg'; // 'reg' = Regular Season, 'po' = Playoffs, 'all' = Both
+$phase = $_GET['phase'] ?? 'all'; // 'all' = Both (default), 'reg' = Regular Season, 'po' = Playoffs
 $allSeasons = getSeasons($conn, 'pass_statline');
 
 require 'navbar.php';
 
 $pageName = basename($_SERVER['PHP_SELF']);
-$regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg";
-$poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po";
 $allUrl = "$pageName?season=" . urlencode($season) . "&phase=all";
+$poUrl  = "$pageName?season=" . urlencode($season) . "&phase=po";
+$regUrl = "$pageName?season=" . urlencode($season) . "&phase=reg";
 ?>
 
 <div class="flex-row" id="table-header-bar">
@@ -35,9 +35,9 @@ $allUrl = "$pageName?season=" . urlencode($season) . "&phase=all";
     <?php seasonDropdownForm($allSeasons, $season, 'phase', $phase, false); ?>
 
     <div style="display:flex; gap:6px;">
+		<a class="stat-tab <?php echo ($phase === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Both</a>
+		<a class="stat-tab <?php echo ($phase === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs</a>
         <a class="stat-tab <?php echo ($phase === 'reg') ? 'active' : ''; ?>" href="<?php echo $regUrl; ?>">Regular Season</a>
-        <a class="stat-tab <?php echo ($phase === 'po') ? 'active' : ''; ?>" href="<?php echo $poUrl; ?>">Playoffs</a>
-        <a class="stat-tab <?php echo ($phase === 'all') ? 'active' : ''; ?>" href="<?php echo $allUrl; ?>">Both</a>
     </div>
 </div>
 	
