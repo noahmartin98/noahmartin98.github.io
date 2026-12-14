@@ -12,8 +12,6 @@
                 Scores
             </a>
         </li>
-        <li><a href="/api/standings.php">Standings</a></li>
-        <li><a href="/api/bracket.php">Brackets</a></li>
 
         <li class="dropdown">
             <a href="#">Teams ▾</a>
@@ -31,27 +29,32 @@
             </div>
         </li>
 
-        <li><a href="/api/seasonOverview.php">Season</a></li>
         <li class="dropdown">
-            <a href="#">Record Book ▾</a>
+            <a href="#">League ▾</a>
             <div class="dropdown-menu">
-                <a href="/api/records.php">Player Records</a>
-                <a href="/api/teamRecords.php">Team Records</a>
-            </div>
-        </li>
-        <li class="dropdown">
-            <a href="#">Game Records ▾</a>
-            <div class="dropdown-menu">
-                <a href="/api/allRecordsPass.php">Passing</a>
-                <a href="/api/allRecordsRush.php">Rushing</a>
-                <a href="/api/allRecordsRec.php">Receiving</a>
-                <a href="/api/allRecordsDef.php">Defense</a>
-                <a href="/api/allRecordsTeam.php">Team</a>
-                <a href="/api/allRecordsGames.php">Games</a>
+                <a href="/api/seasonOverview.php">Season Overview</a>
+                <a href="/api/standings.php">Standings</a>
+                <a href="/api/bracket.php">Playoff Brackets</a>
+                <a href="/api/players.php">Players</a>
+                <a href="/api/scorigami.php">Scorigami</a>
             </div>
         </li>
 
-        <li><a href="/api/scorigami.php">Scorigami</a></li>
-        <li><a href="/api/importStats.php">Import Stats</a></li>
+        <li class="dropdown">
+            <a href="#">Records ▾</a>
+            <div class="dropdown-menu right-align">
+                <a href="/api/records.php">Player Record Book</a>
+                <a href="/api/teamRecords.php">Team Record Book</a>
+                <hr style="border:0; border-top:1px solid #c8e6c9; margin:4px 0;">
+                <a href="/api/allRecordsPass.php">Game Stats: Passing</a>
+                <a href="/api/allRecordsRush.php">Game Stats: Rushing</a>
+                <a href="/api/allRecordsRec.php">Game Stats: Receiving</a>
+                <a href="/api/allRecordsDef.php">Game Stats: Defense</a>
+                <a href="/api/allRecordsTeam.php">Game Stats: Team</a>
+                <a href="/api/allRecordsGames.php">Game Stats: Combined</a>
+            </div>
+        </li>
+
+        <li><a href="/api/importStats.php">Import</a></li>
     </ul>
 </nav>
