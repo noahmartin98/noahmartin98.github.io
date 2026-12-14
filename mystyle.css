@@ -506,3 +506,9 @@ a.stat-tab.active {
     width: 100%;
     margin: 0;
 }
+
+/*--------------------------------------------------------------------------*/
+.dropdown-menu.right-align {
+  left: auto;
+  right: 0;
+}
