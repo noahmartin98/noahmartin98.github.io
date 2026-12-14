@@ -110,10 +110,10 @@ function getPlayerSeasonGames($conn, $playerid) {
 
 function getAllPlayersGames($conn, $season = 'Total', $phase = 'all') {
     $conditions = [];
-    $params = [];
+    $params     = [];
 
     if ($season !== 'Total') {
-        $conditions[] = "g.Season = :season";
+        $conditions[]      = "g.Season = :season";
         $params[':season'] = $season;
     }
 
@@ -125,20 +125,24 @@ function getAllPlayersGames($conn, $season = 'Total', $phase = 'all') {
 
     $whereSql = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
 
-    // Count distinct games each player appeared in across any statline (or team games if that's how your current function works)
-    $sql = "SELECT p_games.Player_ID, COUNT(DISTINCT p_games.Game_ID) AS gms
+    $sql = "SELECT pt.Player_ID, COUNT(DISTINCT ts.game_id) AS gms
             FROM (
-                SELECT Player_ID, Game_ID FROM pass_statline
-                UNION
-                SELECT Player_ID, Game_ID FROM rush_statline
-                UNION
-                SELECT Player_ID, Game_ID FROM rec_statline
-                UNION
-                SELECT Player_ID, Game_ID FROM def_statline
-            ) p_games
-            INNER JOIN game g ON p_games.Game_ID = g.Game_ID
+                SELECT DISTINCT s.Player_ID, s.Team_ID, g2.Season
+                FROM (
+                    SELECT Player_ID, Team_ID, Game_ID FROM pass_statline
+                    UNION ALL
+                    SELECT Player_ID, Team_ID, Game_ID FROM rush_statline
+                    UNION ALL
+                    SELECT Player_ID, Team_ID, Game_ID FROM rec_statline
+                    UNION ALL
+                    SELECT Player_ID, Team_ID, Game_ID FROM def_statline
+                ) s
+                INNER JOIN game g2 ON s.Game_ID = g2.game_id
+            ) pt
+            INNER JOIN team_statline ts ON pt.Team_ID = ts.team_id
+            INNER JOIN game g ON ts.game_id = g.game_id AND g.Season = pt.Season
             $whereSql
-            GROUP BY p_games.Player_ID";
+            GROUP BY pt.Player_ID";
 
     $stmt = $conn->prepare($sql);
     $stmt->execute($params);
