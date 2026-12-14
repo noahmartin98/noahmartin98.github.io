@@ -396,10 +396,11 @@ select.season-select.small {
   gap: 4px;
 }
 
-/* Special 4-Column Mega-Menu for Teams */
+/* Special 4-Column Mega-Menu for Teams (Centered under "Teams") */
 .dropdown-menu.teams-grid {
-  left: auto;
-  right: 0; /* Aligns to right edge of Teams link so it won't clip off-screen */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   padding: 10px;
   min-width: 480px;
 }
