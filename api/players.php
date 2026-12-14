@@ -71,17 +71,21 @@ $defPositions = ['DE', 'DT', 'NT', 'DL', 'OLB', 'ILB', 'MLB', 'LB', 'CB', 'FS', 
             <th>Pos</th>
             <th>Teams</th>
             <th>Years</th>
+            <th>Seasons</th>
             <th>GP</th>
-            <th>Overall</th>
+            <th>W</th>
+            <th>L</th>
+            <th>T</th>
             <th>Win%</th>
-            <th>Playoffs</th>
+            <th>PO W</th>
+            <th>PO L</th>
             <th>SB Rings</th>
         </tr>
     </thead>
     <tbody>
 
 <?php
-// 1. Gather every player's appearances (Team_ID, Season, Pos_Abbr, and stat category counts)
+// 1. Gather every player's appearances
 $appearancesSql = "
     SELECT 
         s.Player_ID,
@@ -109,7 +113,7 @@ $appearancesSql = "
 ";
 $appRows = $conn->query($appearancesSql)->fetchAll(PDO::FETCH_ASSOC);
 
-// 2. Fetch all team-season records (Overall, Playoffs, and Super Bowl wins) in one fast query
+// 2. Fetch all team-season records (Overall, Playoffs, and Super Bowl wins)
 $teamSeasonSql = "
     SELECT 
         t1.team_id,
@@ -144,7 +148,7 @@ foreach ($appRows as $r) {
             'positions'  => [],
             'teams'      => [],
             'seasons'    => [],
-            'team_stints'=> [], // ["Team_ID-Season" => true]
+            'team_stints'=> [],
             'cat_counts' => ['pass' => 0, 'rush' => 0, 'rec' => 0, 'def' => 0],
         ];
     }
@@ -178,18 +182,19 @@ foreach ($players as $p) {
         continue;
     }
 
-    // Determine primary stat page based on highest appearance count
+    // Determine primary stat page
     arsort($p['cat_counts']);
-    $primaryCat  = array_key_first($p['cat_counts']);
-    $playerPage  = $catToPage[$primaryCat] ?? 'playerPagePass.php';
-    $playerUrl   = "/api/{$playerPage}?playerid=" . urlencode($p['id']);
+    $primaryCat = array_key_first($p['cat_counts']);
+    $playerPage = $catToPage[$primaryCat] ?? 'playerPagePass.php';
+    $playerUrl  = "/api/{$playerPage}?playerid=" . urlencode($p['id']);
 
-    // Format years active (e.g. "2014–2018" or "2015")
+    // Format years active & total seasons played
     $yrs = array_keys($p['seasons']);
     sort($yrs);
-    $yearsStr = (count($yrs) > 1) ? reset($yrs) . "–" . end($yrs) : (string)reset($yrs);
+    $numSeasons = count($yrs);
+    $yearsStr   = ($numSeasons > 1) ? reset($yrs) . "–" . end($yrs) : (string)reset($yrs);
 
-    // Sum GP, Overall Record, Playoff Record, and SB Rings across all team-seasons played
+    // Sum GP, Overall Record, Playoff Record, and SB Rings
     $gp = 0; $w = 0; $l = 0; $t = 0; $poW = 0; $poL = 0; $rings = 0;
     foreach ($p['team_stints'] as $stint) {
         list($tid, $yr) = $stint;
@@ -205,24 +210,22 @@ foreach ($players as $p) {
         }
     }
 
-    $winPct   = ($gp > 0) ? ($w + 0.5 * $t) / $gp : 0;
-    $winOrder = $winPct + (($w - $l) * 0.0001);
-    $recStr   = "{$w}-{$l}" . ($t > 0 ? "-{$t}" : "");
-
-    $poGames  = $poW + $poL;
-    $poStr    = ($poGames > 0) ? "{$poW}-{$poL}" : "—";
-    $poOrder  = ($poGames > 0) ? (($poW / $poGames) + (($poW - $poL) * 0.0001)) : -1;
+    $winPct = ($gp > 0) ? ($w + 0.5 * $t) / $gp : 0;
 
     echo "<tr>";
     echo "<td class='link'><a class='leader' href='{$playerUrl}'>" . htmlspecialchars($p['name']) . "</a></td>";
     echo "<td>" . htmlspecialchars(implode(', ', $posList)) . "</td>";
     echo "<td>" . htmlspecialchars(implode(', ', array_keys($p['teams']))) . "</td>";
     echo "<td>{$yearsStr}</td>";
+    echo "<td>{$numSeasons}</td>";
     echo "<td>{$gp}</td>";
-    echo "<td data-order='{$winOrder}'>{$recStr}</td>";
+    echo "<td>{$w}</td>";
+    echo "<td>{$l}</td>";
+    echo "<td>{$t}</td>";
     echo "<td>" . sprintf('%.3f', $winPct) . "</td>";
-    echo "<td data-order='{$poOrder}'>{$poStr}</td>";
-    echo "<td>" . ($rings > 0 ? $rings : '0') . "</td>";
+    echo "<td>{$poW}</td>";
+    echo "<td>{$poL}</td>";
+    echo "<td>{$rings}</td>";
     echo "</tr>";
 }
 
