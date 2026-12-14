@@ -55,6 +55,6 @@
             </div>
         </li>
 
-        <li><a href="/api/importStats.php">Import</a></li>
+        <li><a href="/api/importStats.php">Import Stats</a></li>
     </ul>
 </nav>
