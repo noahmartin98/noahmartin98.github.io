@@ -37,7 +37,7 @@ $allPositions = $conn->query("
 ")->fetchAll(PDO::FETCH_COLUMN);
 
 $offPositions = ['QB', 'RB', 'HB', 'FB', 'WR', 'TE', 'LT', 'LG', 'C', 'RG', 'RT', 'OL'];
-$defPositions = ['DE', 'DT', 'NT', 'DL', 'OLB', 'ILB', 'MLB', 'LB', 'CB', 'FS', 'SS', 'DB', 'S'];
+$defPositions = ['DE', 'DT', 'NT', 'DL', 'OLB', 'ILB', 'MLB', 'LB', 'CB', 'FS', 'SS', 'DB', 'S', 'LE', 'RE', 'LOLB', 'LE', 'ROLB', 'RE'];
 ?>
 
 <div class="flex-row" id="table-header-bar" style="flex-wrap: wrap; gap: 16px; align-items: center;">
