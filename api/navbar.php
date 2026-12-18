@@ -34,6 +34,7 @@
             <div class="dropdown-menu">
                 <a href="/api/seasonOverview.php">Season Overview</a>
                 <a href="/api/standings.php">Standings</a>
+                <a href="/api/teamSeasons.php">Team Seasons</a>
                 <a href="/api/bracket.php">Playoff Brackets</a>
                 <a href="/api/players.php">Players</a>
                 <a href="/api/scorigami.php">Scorigami</a>
