@@ -161,6 +161,11 @@ switch ($path) {
         include __DIR__ . '/players.php';
         break;
 
+    case '/api/teamSeasons.php':
+    case '/teamSeasons':
+        include __DIR__ . '/teamSeasons.php';
+        break;
+
     // Add a case block for each of your other PHP files here...
 
     default:
