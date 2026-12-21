@@ -19,6 +19,7 @@ $options = [
 
 try {
     $conn = new PDO($dsn, $username, $password, $options);
+    $conn->exec("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
 } catch (PDOException $e) {
     die("Connection failed: " . $e->getMessage());
 }
