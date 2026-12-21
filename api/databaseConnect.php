@@ -5,11 +5,16 @@ $dbname   = "football-db";
 $username = "49EVDe1b1c8QVRU.root";
 $password = "C0MC1qAbvKJWFthW";
 
-$dsn = "mysql:host=$host;port=$port;dbname=$dbname";
+$ssl_ca = file_exists('/etc/ssl/certs/ca-certificates.crt')
+    ? '/etc/ssl/certs/ca-certificates.crt'
+    : __DIR__ . '/isrgrootx1.pem';
+
+$dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
 
 $options = [
-    PDO::ATTR_ERRMODE      => PDO::ERRMODE_EXCEPTION,
-    PDO::MYSQL_ATTR_SSL_CA => "/etc/ssl/certs/ca-certificates.crt",
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    Pdo\Mysql::ATTR_SSL_CA       => $ssl_ca,
 ];
 
 try {
