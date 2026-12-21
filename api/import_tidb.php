@@ -7,13 +7,13 @@ $password = "C0MC1qAbvKJWFthW";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['sql_file'])) {
     try {
-        $pdo = new PDO(
+        $$pdo = new PDO(
             "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4",
             $username,
             $password,
             [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => false,
+                PDO::ATTR_ERRMODE              => PDO::ERRMODE_EXCEPTION,
+                Pdo\Mysql::ATTR_SSL_CA         => "/etc/ssl/certs/ca-certificates.crt",
             ]
         );
 
