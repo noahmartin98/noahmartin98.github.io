@@ -177,6 +177,12 @@ switch ($path) {
     case '/import_tidb':
         include __DIR__ . '/import_tidb.php';
         break;
+
+    //TEMPORARY
+    case '/api/export_apba.php':
+    case '/export_apba':
+        include __DIR__ . '/export_apba.php';
+        break;
     
     // Add a case block for each of your other PHP files here...
 
