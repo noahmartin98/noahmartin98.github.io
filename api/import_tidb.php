@@ -7,17 +7,16 @@ $password = "C0MC1qAbvKJWFthW";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['sql_file'])) {
     try {
-        $$pdo = new PDO(
+        $pdo = new PDO(
             "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4",
             $username,
             $password,
             [
-                PDO::ATTR_ERRMODE              => PDO::ERRMODE_EXCEPTION,
-                Pdo\Mysql::ATTR_SSL_CA         => "/etc/ssl/certs/ca-certificates.crt",
+                PDO::ATTR_ERRMODE      => PDO::ERRMODE_EXCEPTION,
+                Pdo\Mysql::ATTR_SSL_CA => "/etc/ssl/certs/ca-certificates.crt",
             ]
         );
 
-        $pdo->exec("DROP DATABASE IF EXISTS `$dbname`; CREATE DATABASE `$dbname`; USE `$dbname`;");
         $pdo->exec("SET SESSION sql_mode = 'ANSI_QUOTES';");
         $pdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
 
@@ -26,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['sql_file'])) {
 
         $pdo->exec("SET FOREIGN_KEY_CHECKS = 1;");
         echo "<h2 style='color:green'>Done! All tables and data imported into $dbname.</h2>";
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
         echo "<h2 style='color:red'>Error: " . htmlspecialchars($e->getMessage()) . "</h2>";
     }
     exit;
