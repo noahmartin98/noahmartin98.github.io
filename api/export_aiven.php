@@ -1,10 +1,10 @@
 <?php
-// Fill in your CURRENT Aiven credentials from the Aiven Overview page
-$host   = "https://aivencloud.com";
-$port   = "24353";
-$dbname = "football_db"; // Run once for football_db, then change for dad's db if needed
+// NO "https://" or "mysql://" here — just the plain hostname from Aiven
+$host   = "mysql-c4b6f13-sportssim98-2816.g.aivencloud.com";
+$port   = "24353"; // Double-check if Aiven changed your port after upgrading!
+$dbname = "football_db";
 $user   = "avnadmin";
-$pass   = "YOUR_AIVEN_PASSWORD";
+$pass   = "AVNS_s9w_D_bs4m3e3bGzvGe";
 
 try {
     $pdo = new PDO(
@@ -13,7 +13,7 @@ try {
         $pass,
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
+            Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => false,
         ]
     );
 
@@ -31,6 +31,14 @@ try {
             $sql .= "INSERT INTO `$table` (`$cols`) VALUES ($vals);\n";
         }
         $sql .= "\n";
+    }
+
+    // Also export any SQL Views without Aiven's admin DEFINER
+    $views = $pdo->query("SHOW FULL TABLES WHERE Table_type = 'VIEW'")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($views as $view) {
+        $createView = $pdo->query("SHOW CREATE VIEW `$view`")->fetch(PDO::FETCH_ASSOC);
+        $viewSql = preg_replace('/DEFINER=`[^`]+`@`[^`]+`\s*/i', '', $createView['Create View']);
+        $sql .= "DROP VIEW IF EXISTS `$view`;\n" . $viewSql . ";\n\n";
     }
 
     header('Content-Type: application/sql');
