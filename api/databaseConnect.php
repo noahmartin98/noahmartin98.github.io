@@ -1,20 +1,19 @@
 <?php
-$uri = "mysql://avnadmin:AVNS_s9w_D_bs4m3e3bGzvGe@mysql-c4b6f13-sportssim98-2816.g.aivencloud.com:24353/defaultdb?ssl-mode=REQUIRED";
-$fields = parse_url($uri);
+$host     = "gateway01.us-east-1.prod.aws.tidbcloud.com";
+$port     = "4000";
+$dbname   = "football-db";
+$username = "49EVDe1b1c8QVRU.root";
+$password = "C0MC1qAbvKJWFthW";
 
-// FIXED: Use the correct, standardized array keys from parse_url()
-$dsn = "mysql:";
-$dsn .= "host=" . $fields["host"];
-$dsn .= ";port=" . $fields["port"];
-$dsn .= ";dbname=football_db"; // Your target database name
-$dsn .= ";sslmode=verify-ca;sslrootcert=/absolute/path/to/ca.pem";
+$dsn = "mysql:host=$host;port=$port;dbname=$dbname";
 
-$username = $fields["user"];
-$password = $fields["pass"];
+$options = [
+    PDO::ATTR_ERRMODE      => PDO::ERRMODE_EXCEPTION,
+    PDO::MYSQL_ATTR_SSL_CA => "/etc/ssl/certs/ca-certificates.crt",
+];
 
 try {
-    $conn = new PDO($dsn, $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conn = new PDO($dsn, $username, $password, $options);
 } catch (PDOException $e) {
     echo "Connection failed: " . $e->getMessage();
 }
