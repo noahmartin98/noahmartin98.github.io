@@ -1,7 +1,7 @@
 <?php
 $host     = "gateway01.us-east-1.prod.aws.tidbcloud.com";
 $port     = "4000";
-$dbname   = "football-db";
+$dbname   = "football_db";
 $username = "49EVDe1b1c8QVRU.root";
 $password = "C0MC1qAbvKJWFthW";
 
