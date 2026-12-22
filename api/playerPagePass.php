@@ -202,7 +202,8 @@ if ($stmt->rowCount() > 0) {
         $cur_rank++;
     }
 } else {
-    echo "0 results";
+    $emptyMsg = ($season === 'Playoffs') ? "No playoff games recorded." : "0 results";
+    echo "<tr><td colspan='12' style='text-align:center; padding:12px;'>{$emptyMsg}</td></tr>";
 }
 
 $conn = null;
