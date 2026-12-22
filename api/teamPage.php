@@ -96,14 +96,14 @@ $teamPlayerGames = getAllPlayersGames($conn, $gamesSeasonArg, $gamesPhaseArg);
 <div class="flex-row margin-top-small gap-large">
     <h1><?php echo htmlspecialchars($teamname); ?></h1>
     <h3>(<?php echo $recordText; ?>)</h3>
-    <?php seasonDropdownForm($teamSeasons, $season, 'teamid', $teamid, false); ?>
+    <?php seasonDropdownForm($teamSeasons, $season, 'teamid', $teamid, false, true, true); ?>
     <a class="home" href="/api/teamSummary.php?teamid=<?php echo urlencode($teamid); ?>">Franchise History</a>
 </div>
 
 <h3>Games</h3>
     <table>
         <tr>
-            <?php if ($season === "Total") echo "<th>Season</th>"; ?>
+            <?php if ($season === "Total" || $season === "Playoffs") echo "<th>Season</th>"; ?>
             <th>Week</th>
             <th>Date</th>
             <th>User</th>
@@ -119,7 +119,7 @@ $teamPlayerGames = getAllPlayersGames($conn, $gamesSeasonArg, $gamesPhaseArg);
 if (!empty($games)) {
     foreach ($games as $row) {
         echo "<tr>";
-        if ($season === "Total") echo "<td>". $row["season"]."</td>";
+        if ($season === "Total" || $season === "Playoffs") echo "<td>". $row["season"]."</td>";
         echo "<td>". $row["week"]."</td>";
         echo "<td>". $row["game_date"]."</td>";
         echo "<td>". $row["team_user"]."</td>";
@@ -132,10 +132,12 @@ if (!empty($games)) {
         echo "</tr>";
     }
 } else {
-    echo "0 results";
+    $emptyMsg = ($season === "Playoffs") ? "No playoff games recorded." : "0 results";
+    $colSpan  = ($season === "Total" || $season === "Playoffs") ? 10 : 9;
+    echo "<tr><td colspan='{$colSpan}' style='text-align:center; padding:12px;'>{$emptyMsg}</td></tr>";
 }
 ?>        
-    </table> 
+    </table>
 
 
 <h3>Passing</h3>
