@@ -176,6 +176,11 @@ switch ($path) {
         include __DIR__ . '/exportPlayers.php';
         break;
 
+    case '/api/userVsCpu.php':
+    case '/userVsCpu':
+        include __DIR__ . '/userVsCpu.php';
+        break;
+
     
     // Add a case block for each of your other PHP files here...
 
