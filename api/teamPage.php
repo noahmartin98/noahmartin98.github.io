@@ -139,7 +139,7 @@ if (!empty($games)) {
 ?>        
     </table>
 
-
+// ------------------------------------------ Passing -----------------------------------------------
 <h3>Passing</h3>
 <table class="player-passing">
         <tr>
@@ -169,7 +169,7 @@ $sql = "SELECT player.Player_Name,
 
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':teamid', $teamid, PDO::PARAM_INT);
-if ($season !== "Total") {
+if ($season !== "Total" && $season !== "Playoffs") {
     $stmt->bindParam(':season', $season, PDO::PARAM_INT);
 }
 $stmt->execute();
@@ -196,7 +196,7 @@ if ($stmt->rowCount() > 0) {
 ?>
 </table>
 
-
+// ------------------------------------------ Rushing -----------------------------------------------
 <h3>Rushing</h3>
 <table class="player">
         <tr>
@@ -223,7 +223,7 @@ $sql = "SELECT player.Player_Name, GROUP_CONCAT(DISTINCT pos.Pos_Abbr SEPARATOR 
 
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':teamid', $teamid, PDO::PARAM_INT);
-if ($season !== "Total") {
+if ($season !== "Total" && $season !== "Playoffs") {
     $stmt->bindParam(':season', $season, PDO::PARAM_INT);
 }
 $stmt->execute();
@@ -248,7 +248,7 @@ if ($stmt->rowCount() > 0) {
 ?>
 </table>
 
-
+// ------------------------------------------ Receiving -----------------------------------------------
 <h3>Receiving</h3>
 <table class="player">
         <tr>
@@ -275,7 +275,7 @@ $sql = "SELECT player.Player_Name, GROUP_CONCAT(DISTINCT pos.Pos_Abbr SEPARATOR 
 
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':teamid', $teamid, PDO::PARAM_INT);
-if ($season !== "Total") {
+if ($season !== "Total" && $season !== "Playoffs") {
     $stmt->bindParam(':season', $season, PDO::PARAM_INT);
 }
 $stmt->execute();
@@ -300,7 +300,7 @@ if ($stmt->rowCount() > 0) {
 ?>
 </table>
 
-
+// ------------------------------------------ Defense -----------------------------------------------
 <h3>Defense</h3>
 <table class="player-passing">
         <tr>
@@ -330,33 +330,33 @@ $sql = "SELECT player.Player_Name, GROUP_CONCAT(DISTINCT pos.Pos_Abbr SEPARATOR 
             GROUP BY def_statline.Player_ID, player.Player_Name
             ORDER BY SUM(Sack) DESC;";
 
-    $stmt = $conn->prepare($sql);
-    $stmt->bindParam(':teamid', $teamid, PDO::PARAM_INT);
-    if ($season !== "Total") {
-        $stmt->bindParam(':season', $season, PDO::PARAM_INT);
-    }
-    $stmt->execute();
-    if ($stmt->rowCount() > 0) {
-        while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $playerid = $row["Player_ID"];
-            $gms = $teamPlayerGames[$playerid] ?? 0;
+$stmt = $conn->prepare($sql);
+$stmt->bindParam(':teamid', $teamid, PDO::PARAM_INT);
+if ($season !== "Total" && $season !== "Playoffs") {
+    $stmt->bindParam(':season', $season, PDO::PARAM_INT);
+}
+$stmt->execute();
+if ($stmt->rowCount() > 0) {
+    while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $playerid = $row["Player_ID"];
+        $gms = $teamPlayerGames[$playerid] ?? 0;
 
-            echo "<tr>";
-            echo "<td class='link'><a class='leader' href='/api/playerPageDef.php?playerid=" . $playerid . "'>" . $row["Player_Name"] . "</a></td>";
-            echo "<td>" . $row["Poss"] . "</td>";
-            echo "<td>" . $gms . "</td>";
-            echo "<td>" . $row["Sack"] . "</td>";
-            echo "<td>" . $row["INTR"] . "</td>";
-            echo "<td>" . $row["FF"] . "</td>";
-            echo "<td>" . $row["FR"] . "</td>";
-            echo "<td>" . $row["TD"] . "</td>";
-            echo "<td>" . $row["TFL"] . "</td>";
-            echo "<td>" . $row["PDEF"] . "</td>";
-            echo "</tr>";
-        }
-    } else {
-        echo "<tr><td colspan='10'>0 results</td></tr>";
+        echo "<tr>";
+        echo "<td class='link'><a class='leader' href='/api/playerPageDef.php?playerid=" . $playerid . "'>" . $row["Player_Name"] . "</a></td>";
+        echo "<td>" . $row["Poss"] . "</td>";
+        echo "<td>" . $gms . "</td>";
+        echo "<td>" . $row["Sack"] . "</td>";
+        echo "<td>" . $row["INTR"] . "</td>";
+        echo "<td>" . $row["FF"] . "</td>";
+        echo "<td>" . $row["FR"] . "</td>";
+        echo "<td>" . $row["TD"] . "</td>";
+        echo "<td>" . $row["TFL"] . "</td>";
+        echo "<td>" . $row["PDEF"] . "</td>";
+        echo "</tr>";
     }
-    $conn = null;
+} else {
+    echo "<tr><td colspan='10'>0 results</td></tr>";
+}
+$conn = null;
 ?>
 </table>
