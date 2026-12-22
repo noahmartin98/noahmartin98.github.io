@@ -38,6 +38,9 @@
                 <a href="/api/bracket.php">Playoff Brackets</a>
                 <a href="/api/players.php">Players</a>
                 <a href="/api/scorigami.php">Scorigami</a>
+                <hr style="border:0; border-top:1px solid #c8e6c9; margin:4px 0;">
+                <a href="/api/matchup.php">Team Matchup</a>
+                <a href="/api/userVsCpu.php">shady vs. CPU</a>
             </div>
         </li>
 
