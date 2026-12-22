@@ -42,7 +42,13 @@ while ($sRow = $seasonStmt->fetch(PDO::FETCH_ASSOC)) {
 
 require 'navbar.php';
 
-$season_clause = ($season !== "Total") ? "AND game.Season = :season" : "";
+if ($season === "Playoffs") {
+    $season_clause = "AND game.week IN ('WC', 'DIV', 'CC', 'SB')";
+} elseif ($season !== "Total") {
+    $season_clause = "AND game.Season = :season";
+} else {
+    $season_clause = "";
+}
 
 // Fetch team's games first so we can count W-L-T in PHP without an extra query
 $gamesSql = "SELECT game.game_id, game.season, game.week, game.game_date, t1.home_away, t1.team_user,
@@ -65,7 +71,7 @@ $gamesSql = "SELECT game.game_id, game.season, game.week, game.game_date, t1.hom
 
 $gamesStmt = $conn->prepare($gamesSql);
 $gamesStmt->bindParam(':teamid', $teamid, PDO::PARAM_INT);
-if ($season !== "Total") {
+if ($season !== "Total" && $season !== "Playoffs") {
     $gamesStmt->bindParam(':season', $season, PDO::PARAM_INT);
 }
 $gamesStmt->execute();
@@ -81,7 +87,9 @@ foreach ($games as $g) {
 $recordText = ($ties > 0) ? "$wins-$losses-$ties" : "$wins-$losses";
 
 // Fetch true team games played for all players on this roster
-$teamPlayerGames = getAllPlayersGames($conn, $season);
+$gamesSeasonArg  = ($season === "Playoffs") ? "Total" : $season;
+$gamesPhaseArg   = ($season === "Playoffs") ? "po" : "all";
+$teamPlayerGames = getAllPlayersGames($conn, $gamesSeasonArg, $gamesPhaseArg);
 ?>
 
 <!--Header with team name, record, season select, and franchise history link-->
