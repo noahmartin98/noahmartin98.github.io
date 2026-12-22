@@ -44,7 +44,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-<h1>Run SQL Query</h1>
+<div class="flex-row" style="justify-content: space-between; max-width: 900px; margin-bottom: 12px;">
+    <h1 style="margin: 0;">Run SQL Query</h1>
+    <a href="/api/exportPlayers.php" style="background:#f1f8e9; border:1px solid #a5d6a7; color:#1b5e20; padding:8px 12px; border-radius:6px; font-weight:bold; text-decoration:none;">
+        Export Season Players →
+    </a>
+</div>
 
 <?php echo $message; ?>
 
