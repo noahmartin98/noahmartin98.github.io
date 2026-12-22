@@ -184,7 +184,8 @@ if ($stmt->rowCount() > 0) {
         echo "</tr>";
     }
 } else {
-    echo "0 results";
+    $emptyMsg = ($season === 'Playoffs') ? "No playoff games recorded." : "0 results";
+    echo "<tr><td colspan='10' style='text-align:center; padding:12px;'>{$emptyMsg}</td></tr>";
 }
 
 $conn = null;
