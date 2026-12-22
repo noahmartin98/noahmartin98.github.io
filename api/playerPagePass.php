@@ -120,8 +120,8 @@ if ($stmt->rowCount() > 0) {
     </table>
 
 <div class="flex-row margin-top-large">
-	<h3>Game Log</h3>
-	<?php seasonDropdownForm($playerSeasons, $season, 'playerid', $playerid); ?>
+    <h3>Game Log</h3>
+    <?php seasonDropdownForm($playerSeasons, $season, 'playerid', $playerid, true, true, true); ?>
 </div>
 
     <table>
@@ -143,10 +143,11 @@ if ($stmt->rowCount() > 0) {
 
 <?php
 
-if ($season !== "Total") {
+if ($season === "Playoffs") {
+    $where_clause = "AND game.week IN ('WC', 'DIV', 'CC', 'SB')";
+} elseif ($season !== "Total") {
     $where_clause = "AND game.Season = :season";
 } else {
-    // For lifetime "Total", we show a hardcoded string label instead of an unpredictable single season
     $where_clause = "";
 }
 
@@ -175,7 +176,7 @@ $sql = "SELECT game.season, tm.Abbr AS Tm, game.week, game.game_date, t1.team_us
 
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':playerid', $playerid, PDO::PARAM_INT);
-if ($season !== "Total") {
+if ($season !== "Total" && $season !== "Playoffs") {
     $stmt->bindParam(':season', $season, PDO::PARAM_INT);
 }
 $stmt->execute();
