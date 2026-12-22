@@ -166,23 +166,11 @@ switch ($path) {
         include __DIR__ . '/teamSeasons.php';
         break;
 
-    //TEMPORARY
-    case '/api/export_aiven.php':
-    case '/export_aiven':
-        include __DIR__ . '/export_aiven.php';
+    case '/api/matchup.php':
+    case '/matchup':
+        include __DIR__ . '/matchup.php';
         break;
 
-    //TEMPORARY
-    case '/api/import_tidb.php':
-    case '/import_tidb':
-        include __DIR__ . '/import_tidb.php';
-        break;
-
-    //TEMPORARY
-    case '/api/export_apba.php':
-    case '/export_apba':
-        include __DIR__ . '/export_apba.php';
-        break;
     
     // Add a case block for each of your other PHP files here...
 
