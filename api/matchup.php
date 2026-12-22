@@ -144,6 +144,11 @@ function getTeamSeasonProfile($conn, $teamId, $season) {
     $s['opp_third_pct'] = $s['opp_att3'] > 0 ? ($s['opp_conv3'] / $s['opp_att3']) * 100 : 0;
     $s['opp_rz_pct']    = $s['opp_rz_att'] > 0 ? ($s['opp_rz_td'] / $s['opp_rz_att']) * 100 : 0;
     $s['to_diff']       = (int)$s['takeaways'] - (int)$s['giveaways'];
+    $s['sacks_allw_pg'] = $gp > 0 ? $s['sacks_allowed'] / $gp : 0;
+    $s['ga_pg']         = $gp > 0 ? $s['giveaways'] / $gp : 0;
+    $s['sacks_pg']      = $gp > 0 ? $s['sacks'] / $gp : 0;
+    $s['ta_pg']         = $gp > 0 ? $s['takeaways'] / $gp : 0;
+    $s['to_diff_pg']    = $gp > 0 ? $s['to_diff'] / $gp : 0;
 
     return ['info' => $info, 'stats' => $s];
 }
@@ -296,8 +301,8 @@ $offenseTape = [
     ['Rush Yards / Gm (Tot)',     sprintf('%.1f (%s)', $aS['rush_pg'], number_format($aS['rush_yds'])),$aS['rush_pg'],   sprintf('%.1f (%s)', $hS['rush_pg'], number_format($hS['rush_yds'])),$hS['rush_pg'],   'high'],
     ['3rd Down % (Conv/Att)',     sprintf('%.1f%% (%d/%d)', $aS['third_pct'], $aS['conv3'], $aS['att3']), $aS['third_pct'], sprintf('%.1f%% (%d/%d)', $hS['third_pct'], $hS['conv3'], $hS['att3']), $hS['third_pct'], 'high'],
     ['Red Zone TD % (TD/Att)',    sprintf('%.1f%% (%d/%d)', $aS['rz_pct'], $aS['rz_td'], $aS['rz_att']),  $aS['rz_pct'],    sprintf('%.1f%% (%d/%d)', $hS['rz_pct'], $hS['rz_td'], $hS['rz_att']),  $hS['rz_pct'],    'high'],
-    ['Sacks Allowed',             (string)$aS['sacks_allowed'],                                       $aS['sacks_allowed'], (string)$hS['sacks_allowed'],                                     $hS['sacks_allowed'], 'low'],
-    ['Giveaways',                 (string)$aS['giveaways'],                                           $aS['giveaways'],     (string)$hS['giveaways'],                                         $hS['giveaways'],     'low'],
+    ['Sacks Allowed / Gm (Tot)',  sprintf('%.1f (%d)', $aS['sacks_allw_pg'], $aS['sacks_allowed']),    $aS['sacks_allw_pg'], sprintf('%.1f (%d)', $hS['sacks_allw_pg'], $hS['sacks_allowed']),  $hS['sacks_allw_pg'], 'low'],
+    ['Giveaways / Gm (Tot)',      sprintf('%.1f (%d)', $aS['ga_pg'], $aS['giveaways']),                $aS['ga_pg'],     sprintf('%.1f (%d)', $hS['ga_pg'], $hS['giveaways']),                $hS['ga_pg'],     'low'],
 ];
 
 $defenseTape = [
@@ -307,9 +312,9 @@ $defenseTape = [
     ['Rush Yds Allowed / Gm (Tot)',   sprintf('%.1f (%s)', $aS['rush_allw_pg'], number_format($aS['rush_yds_allowed'])), $aS['rush_allw_pg'], sprintf('%.1f (%s)', $hS['rush_allw_pg'], number_format($hS['rush_yds_allowed'])), $hS['rush_allw_pg'], 'low'],
     ['Opp 3rd Down % (Conv/Att)',     sprintf('%.1f%% (%d/%d)', $aS['opp_third_pct'], $aS['opp_conv3'], $aS['opp_att3']), $aS['opp_third_pct'], sprintf('%.1f%% (%d/%d)', $hS['opp_third_pct'], $hS['opp_conv3'], $hS['opp_att3']), $hS['opp_third_pct'], 'low'],
     ['Opp Red Zone TD % (TD/Att)',    sprintf('%.1f%% (%d/%d)', $aS['opp_rz_pct'], $aS['opp_rz_td'], $aS['opp_rz_att']),  $aS['opp_rz_pct'],    sprintf('%.1f%% (%d/%d)', $hS['opp_rz_pct'], $hS['opp_rz_td'], $hS['opp_rz_att']),  $hS['opp_rz_pct'],    'low'],
-    ['Sacks (Defense)',               (string)$aS['sacks'],                                                           $aS['sacks'],        (string)$hS['sacks'],                                                           $hS['sacks'],        'high'],
-    ['Takeaways',                     (string)$aS['takeaways'],                                                       $aS['takeaways'],    (string)$hS['takeaways'],                                                       $hS['takeaways'],    'high'],
-    ['Turnover Differential',         sprintf('%+d', $aS['to_diff']),                                                 $aS['to_diff'],      sprintf('%+d', $hS['to_diff']),                                                 $hS['to_diff'],      'high'],
+    ['Sacks / Gm (Tot)',              sprintf('%.1f (%d)', $aS['sacks_pg'], $aS['sacks']),                            $aS['sacks_pg'],     sprintf('%.1f (%d)', $hS['sacks_pg'], $hS['sacks']),                            $hS['sacks_pg'],     'high'],
+    ['Takeaways / Gm (Tot)',          sprintf('%.1f (%d)', $aS['ta_pg'], $aS['takeaways']),                           $aS['ta_pg'],        sprintf('%.1f (%d)', $hS['ta_pg'], $hS['takeaways']),                           $hS['ta_pg'],        'high'],
+    ['Turnover Diff / Gm (Tot)',      sprintf('%+.1f (%+d)', $aS['to_diff_pg'], $aS['to_diff']),                      $aS['to_diff_pg'],   sprintf('%+.1f (%+d)', $hS['to_diff_pg'], $hS['to_diff']),                      $hS['to_diff_pg'],   'high'],
     ['Penalties - Yards',             "{$aS['penalties']}-{$aS['pen_yds']}",                                          $aS['pen_yds'],      "{$hS['penalties']}-{$hS['pen_yds']}",                                          $hS['pen_yds'],      'low'],
 ];
 
