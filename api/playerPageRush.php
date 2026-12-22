@@ -109,7 +109,7 @@ if ($stmt->rowCount() > 0) {
 
 <div class="flex-row margin-top-large">
     <h3>Game Log</h3>
-    <?php seasonDropdownForm($playerSeasons, $season, 'playerid', $playerid); ?>
+    <?php seasonDropdownForm($playerSeasons, $season, 'playerid', $playerid, true, true, true); ?>
 </div>
 
     <table class="player">
@@ -129,7 +129,9 @@ if ($stmt->rowCount() > 0) {
 
 <?php
 
-if ($season !== "Total") {
+if ($season === "Playoffs") {
+    $where_clause = "AND game.week IN ('WC', 'DIV', 'CC', 'SB')";
+} elseif ($season !== "Total") {
     $where_clause = "AND game.Season = :season";
 } else {
     $where_clause = "";
@@ -159,7 +161,7 @@ $sql = "SELECT game.season, tm.Abbr AS Tm, game.week, game.game_date, t1.team_us
 
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':playerid', $playerid, PDO::PARAM_INT);
-if ($season !== "Total") {
+if ($season !== "Total" && $season !== "Playoffs") {
     $stmt->bindParam(':season', $season, PDO::PARAM_INT);
 }
 $stmt->execute();
@@ -181,7 +183,8 @@ if ($stmt->rowCount() > 0) {
         echo "</tr>";
     }
 } else {
-    echo "0 results";
+    $emptyMsg = ($season === 'Playoffs') ? "No playoff games recorded." : "0 results";
+    echo "<tr><td colspan='10' style='text-align:center; padding:12px;'>{$emptyMsg}</td></tr>";
 }
 
 $conn = null;
