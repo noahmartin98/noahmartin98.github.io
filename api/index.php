@@ -171,6 +171,11 @@ switch ($path) {
         include __DIR__ . '/matchup.php';
         break;
 
+    case '/api/exportPlayers.php':
+    case '/exportPlayers':
+        include __DIR__ . '/exportPlayers.php';
+        break;
+
     
     // Add a case block for each of your other PHP files here...
 
