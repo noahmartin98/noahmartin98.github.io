@@ -89,19 +89,29 @@ function getTeamSeasonProfile($conn, $teamId, $season) {
                 SUM(CASE WHEN t1.score > t2.score THEN 1 ELSE 0 END) AS w,
                 SUM(CASE WHEN t1.score < t2.score THEN 1 ELSE 0 END) AS l,
                 SUM(CASE WHEN t1.score = t2.score THEN 1 ELSE 0 END) AS t,
+                -- Offense
                 SUM(t1.score) AS pf,
-                SUM(t2.score) AS pa,
                 SUM(t1.rush + t1.pass) AS tot_yds,
                 SUM(t1.pass) AS pass_yds,
                 SUM(t1.rush) AS rush_yds,
-                SUM(t2.rush + t2.pass) AS yds_allowed,
                 SUM(t1.firsts) AS firsts,
                 SUM(t1.conv3) AS conv3,
                 SUM(t1.att3) AS att3,
                 SUM(t1.rz_rd) AS rz_td,
                 SUM(t1.rz_att) AS rz_att,
-                SUM(t2.`to`) AS takeaways,
                 SUM(t1.`to`) AS giveaways,
+                SUM(t1.sacked) AS sacks_allowed,
+                -- Defense & Discipline
+                SUM(t2.score) AS pa,
+                SUM(t2.rush + t2.pass) AS yds_allowed,
+                SUM(t2.pass) AS pass_yds_allowed,
+                SUM(t2.rush) AS rush_yds_allowed,
+                SUM(t2.firsts) AS firsts_allowed,
+                SUM(t2.conv3) AS opp_conv3,
+                SUM(t2.att3) AS opp_att3,
+                SUM(t2.rz_rd) AS opp_rz_td,
+                SUM(t2.rz_att) AS opp_rz_att,
+                SUM(t2.`to`) AS takeaways,
                 SUM(t2.sacked) AS sacks,
                 SUM(t1.penalties) AS penalties,
                 SUM(t1.pen_yds) AS pen_yds
@@ -115,17 +125,25 @@ function getTeamSeasonProfile($conn, $teamId, $season) {
     $s = $stmt->fetch(PDO::FETCH_ASSOC);
 
     $gp = (int)($s['gp'] ?? 0);
-    $s['gp']       = $gp;
-    $s['rec']      = "{$s['w']}-{$s['l']}" . ($s['t'] > 0 ? "-{$s['t']}" : "");
-    $s['ppg']      = $gp > 0 ? $s['pf'] / $gp : 0;
-    $s['papg']     = $gp > 0 ? $s['pa'] / $gp : 0;
-    $s['tot_pg']   = $gp > 0 ? $s['tot_yds'] / $gp : 0;
-    $s['pass_pg']  = $gp > 0 ? $s['pass_yds'] / $gp : 0;
-    $s['rush_pg']  = $gp > 0 ? $s['rush_yds'] / $gp : 0;
-    $s['allw_pg']  = $gp > 0 ? $s['yds_allowed'] / $gp : 0;
-    $s['third_pct']= $s['att3'] > 0 ? ($s['conv3'] / $s['att3']) * 100 : 0;
-    $s['rz_pct']   = $s['rz_att'] > 0 ? ($s['rz_td'] / $s['rz_att']) * 100 : 0;
-    $s['to_diff']  = (int)$s['takeaways'] - (int)$s['giveaways'];
+    $s['gp']  = $gp;
+    $s['rec'] = "{$s['w']}-{$s['l']}" . ($s['t'] > 0 ? "-{$s['t']}" : "");
+
+    // Offense per-game & rates
+    $s['ppg']       = $gp > 0 ? $s['pf'] / $gp : 0;
+    $s['tot_pg']    = $gp > 0 ? $s['tot_yds'] / $gp : 0;
+    $s['pass_pg']   = $gp > 0 ? $s['pass_yds'] / $gp : 0;
+    $s['rush_pg']   = $gp > 0 ? $s['rush_yds'] / $gp : 0;
+    $s['third_pct'] = $s['att3'] > 0 ? ($s['conv3'] / $s['att3']) * 100 : 0;
+    $s['rz_pct']    = $s['rz_att'] > 0 ? ($s['rz_td'] / $s['rz_att']) * 100 : 0;
+
+    // Defense per-game & rates
+    $s['papg']          = $gp > 0 ? $s['pa'] / $gp : 0;
+    $s['allw_pg']       = $gp > 0 ? $s['yds_allowed'] / $gp : 0;
+    $s['pass_allw_pg']  = $gp > 0 ? $s['pass_yds_allowed'] / $gp : 0;
+    $s['rush_allw_pg']  = $gp > 0 ? $s['rush_yds_allowed'] / $gp : 0;
+    $s['opp_third_pct'] = $s['opp_att3'] > 0 ? ($s['opp_conv3'] / $s['opp_att3']) * 100 : 0;
+    $s['opp_rz_pct']    = $s['opp_rz_att'] > 0 ? ($s['opp_rz_td'] / $s['opp_rz_att']) * 100 : 0;
+    $s['to_diff']       = (int)$s['takeaways'] - (int)$s['giveaways'];
 
     return ['info' => $info, 'stats' => $s];
 }
@@ -246,42 +264,57 @@ $swapUrl = "matchup.php?away=" . urlencode($homeId) . "&home=" . urlencode($away
     </div>
 </div>
 
-<!-- 1. TALE OF THE TAPE -->
-<h2><?php echo htmlspecialchars($season); ?> Tale of the Tape</h2>
+<!-- 1. TEAM STATS (OFFENSE & DEFENSE) -->
 <?php
 $aS = $away['stats'];
 $hS = $home['stats'];
 
-$tapeRows = [
-    ['Points / Game (Total)',     sprintf('%.1f (%d)', $aS['ppg'], $aS['pf']),        $aS['ppg'],     sprintf('%.1f (%d)', $hS['ppg'], $hS['pf']),        $hS['ppg'],     'high'],
-    ['Points Allowed / Gm (Tot)', sprintf('%.1f (%d)', $aS['papg'], $aS['pa']),       $aS['papg'],    sprintf('%.1f (%d)', $hS['papg'], $hS['pa']),       $hS['papg'],    'low'],
-    ['Total Yards / Gm (Tot)',    sprintf('%.1f (%s)', $aS['tot_pg'], number_format($aS['tot_yds'])),  $aS['tot_pg'],  sprintf('%.1f (%s)', $hS['tot_pg'], number_format($hS['tot_yds'])),  $hS['tot_pg'],  'high'],
-    ['Pass Yards / Gm (Tot)',     sprintf('%.1f (%s)', $aS['pass_pg'], number_format($aS['pass_yds'])),$aS['pass_pg'], sprintf('%.1f (%s)', $hS['pass_pg'], number_format($hS['pass_yds'])),$hS['pass_pg'], 'high'],
-    ['Rush Yards / Gm (Tot)',     sprintf('%.1f (%s)', $aS['rush_pg'], number_format($aS['rush_yds'])),$aS['rush_pg'], sprintf('%.1f (%s)', $hS['rush_pg'], number_format($hS['rush_yds'])),$hS['rush_pg'], 'high'],
-    ['Yards Allowed / Gm (Tot)',  sprintf('%.1f (%s)', $aS['allw_pg'], number_format($aS['yds_allowed'])), $aS['allw_pg'], sprintf('%.1f (%s)', $hS['allw_pg'], number_format($hS['yds_allowed'])), $hS['allw_pg'], 'low'],
+function renderTapeTable($title, $awayShort, $homeShort, $rows) {
+    echo "<h2>" . htmlspecialchars($title) . "</h2>";
+    echo '<table class="tape-table">';
+    echo '<thead><tr><th style="width:35%;">' . htmlspecialchars($awayShort) . ' (Away)</th><th style="width:30%;">Stat Category</th><th style="width:35%;">' . htmlspecialchars($homeShort) . ' (Home)</th></tr></thead>';
+    echo '<tbody>';
+    foreach ($rows as list($label, $aDisp, $aVal, $hDisp, $hVal, $better)) {
+        $aCls = '';
+        $hCls = '';
+        if ($aVal != $hVal) {
+            if ($better === 'high') {
+                if ($aVal > $hVal) $aCls = 'tape-edge'; else $hCls = 'tape-edge';
+            } else {
+                if ($aVal < $hVal) $aCls = 'tape-edge'; else $hCls = 'tape-edge';
+            }
+        }
+        echo "<tr><td class='{$aCls}'>{$aDisp}</td><td><strong>{$label}</strong></td><td class='{$hCls}'>{$hDisp}</td></tr>";
+    }
+    echo '</tbody></table>';
+}
+
+$offenseTape = [
+    ['Points / Game (Total)',     sprintf('%.1f (%d)', $aS['ppg'], $aS['pf']),                        $aS['ppg'],       sprintf('%.1f (%d)', $hS['ppg'], $hS['pf']),                        $hS['ppg'],       'high'],
+    ['Total Yards / Gm (Tot)',    sprintf('%.1f (%s)', $aS['tot_pg'], number_format($aS['tot_yds'])),  $aS['tot_pg'],    sprintf('%.1f (%s)', $hS['tot_pg'], number_format($hS['tot_yds'])),  $hS['tot_pg'],    'high'],
+    ['Pass Yards / Gm (Tot)',     sprintf('%.1f (%s)', $aS['pass_pg'], number_format($aS['pass_yds'])),$aS['pass_pg'],   sprintf('%.1f (%s)', $hS['pass_pg'], number_format($hS['pass_yds'])),$hS['pass_pg'],   'high'],
+    ['Rush Yards / Gm (Tot)',     sprintf('%.1f (%s)', $aS['rush_pg'], number_format($aS['rush_yds'])),$aS['rush_pg'],   sprintf('%.1f (%s)', $hS['rush_pg'], number_format($hS['rush_yds'])),$hS['rush_pg'],   'high'],
     ['3rd Down % (Conv/Att)',     sprintf('%.1f%% (%d/%d)', $aS['third_pct'], $aS['conv3'], $aS['att3']), $aS['third_pct'], sprintf('%.1f%% (%d/%d)', $hS['third_pct'], $hS['conv3'], $hS['att3']), $hS['third_pct'], 'high'],
-    ['Red Zone TD % (TD/Att)',    sprintf('%.1f%% (%d/%d)', $aS['rz_pct'], $aS['rz_td'], $aS['rz_att']), $aS['rz_pct'], sprintf('%.1f%% (%d/%d)', $hS['rz_pct'], $hS['rz_td'], $hS['rz_att']), $hS['rz_pct'], 'high'],
-    ['Turnover Diff (TA / GA)',   sprintf('%+d (%d / %d)', $aS['to_diff'], $aS['takeaways'], $aS['giveaways']), $aS['to_diff'], sprintf('%+d (%d / %d)', $hS['to_diff'], $hS['takeaways'], $hS['giveaways']), $hS['to_diff'], 'high'],
-    ['Sacks (Defense)',           (string)$aS['sacks'], $aS['sacks'], (string)$hS['sacks'], $hS['sacks'], 'high'],
-    ['Penalties - Yards',         "{$aS['penalties']}-{$aS['pen_yds']}", $aS['pen_yds'], "{$hS['penalties']}-{$hS['pen_yds']}", $hS['pen_yds'], 'low'],
+    ['Red Zone TD % (TD/Att)',    sprintf('%.1f%% (%d/%d)', $aS['rz_pct'], $aS['rz_td'], $aS['rz_att']),  $aS['rz_pct'],    sprintf('%.1f%% (%d/%d)', $hS['rz_pct'], $hS['rz_td'], $hS['rz_att']),  $hS['rz_pct'],    'high'],
+    ['Sacks Allowed',             (string)$aS['sacks_allowed'],                                       $aS['sacks_allowed'], (string)$hS['sacks_allowed'],                                     $hS['sacks_allowed'], 'low'],
+    ['Giveaways',                 (string)$aS['giveaways'],                                           $aS['giveaways'],     (string)$hS['giveaways'],                                         $hS['giveaways'],     'low'],
 ];
 
-echo '<table class="tape-table">';
-echo '<thead><tr><th style="width:35%;">' . htmlspecialchars($away['info']['Short']) . ' (Away)</th><th style="width:30%;">Stat Category</th><th style="width:35%;">' . htmlspecialchars($home['info']['Short']) . ' (Home)</th></tr></thead>';
-echo '<tbody>';
-foreach ($tapeRows as list($label, $aDisp, $aVal, $hDisp, $hVal, $better)) {
-    $aCls = '';
-    $hCls = '';
-    if ($aVal != $hVal) {
-        if ($better === 'high') {
-            if ($aVal > $hVal) $aCls = 'tape-edge'; else $hCls = 'tape-edge';
-        } else {
-            if ($aVal < $hVal) $aCls = 'tape-edge'; else $hCls = 'tape-edge';
-        }
-    }
-    echo "<tr><td class='{$aCls}'>{$aDisp}</td><td><strong>{$label}</strong></td><td class='{$hCls}'>{$hDisp}</td></tr>";
-}
-echo '</tbody></table>';
+$defenseTape = [
+    ['Points Allowed / Gm (Tot)',     sprintf('%.1f (%d)', $aS['papg'], $aS['pa']),                                   $aS['papg'],         sprintf('%.1f (%d)', $hS['papg'], $hS['pa']),                                   $hS['papg'],         'low'],
+    ['Total Yds Allowed / Gm (Tot)',  sprintf('%.1f (%s)', $aS['allw_pg'], number_format($aS['yds_allowed'])),        $aS['allw_pg'],      sprintf('%.1f (%s)', $hS['allw_pg'], number_format($hS['yds_allowed'])),        $hS['allw_pg'],      'low'],
+    ['Pass Yds Allowed / Gm (Tot)',   sprintf('%.1f (%s)', $aS['pass_allw_pg'], number_format($aS['pass_yds_allowed'])), $aS['pass_allw_pg'], sprintf('%.1f (%s)', $hS['pass_allw_pg'], number_format($hS['pass_yds_allowed'])), $hS['pass_allw_pg'], 'low'],
+    ['Rush Yds Allowed / Gm (Tot)',   sprintf('%.1f (%s)', $aS['rush_allw_pg'], number_format($aS['rush_yds_allowed'])), $aS['rush_allw_pg'], sprintf('%.1f (%s)', $hS['rush_allw_pg'], number_format($hS['rush_yds_allowed'])), $hS['rush_allw_pg'], 'low'],
+    ['Opp 3rd Down % (Conv/Att)',     sprintf('%.1f%% (%d/%d)', $aS['opp_third_pct'], $aS['opp_conv3'], $aS['opp_att3']), $aS['opp_third_pct'], sprintf('%.1f%% (%d/%d)', $hS['opp_third_pct'], $hS['opp_conv3'], $hS['opp_att3']), $hS['opp_third_pct'], 'low'],
+    ['Opp Red Zone TD % (TD/Att)',    sprintf('%.1f%% (%d/%d)', $aS['opp_rz_pct'], $aS['opp_rz_td'], $aS['opp_rz_att']),  $aS['opp_rz_pct'],    sprintf('%.1f%% (%d/%d)', $hS['opp_rz_pct'], $hS['opp_rz_td'], $hS['opp_rz_att']),  $hS['opp_rz_pct'],    'low'],
+    ['Sacks (Defense)',               (string)$aS['sacks'],                                                           $aS['sacks'],        (string)$hS['sacks'],                                                           $hS['sacks'],        'high'],
+    ['Takeaways',                     (string)$aS['takeaways'],                                                       $aS['takeaways'],    (string)$hS['takeaways'],                                                       $hS['takeaways'],    'high'],
+    ['Turnover Differential',         sprintf('%+d', $aS['to_diff']),                                                 $aS['to_diff'],      sprintf('%+d', $hS['to_diff']),                                                 $hS['to_diff'],      'high'],
+    ['Penalties - Yards',             "{$aS['penalties']}-{$aS['pen_yds']}",                                          $aS['pen_yds'],      "{$hS['penalties']}-{$hS['pen_yds']}",                                          $hS['pen_yds'],      'low'],
+];
+
+renderTapeTable("{$season} Offense", $away['info']['Short'], $home['info']['Short'], $offenseTape);
+renderTapeTable("{$season} Defense", $away['info']['Short'], $home['info']['Short'], $defenseTape);
 ?>
 
 <!-- 2. SEASON STAT LEADERS (AWAY LEFT vs HOME RIGHT) -->
