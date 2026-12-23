@@ -47,11 +47,11 @@
             text-align: left;
         }
 
-        /* Print-friendly layout */
+        /* Ultra-compact single-page portrait print layout */
         @media print {
             @page {
                 size: portrait;
-                margin: 0.4in;
+                margin: 0.22in;
             }
             .navbar, .no-print, form, select, button, a.home {
                 display: none !important;
@@ -59,7 +59,8 @@
             body {
                 background: #ffffff !important;
                 color: #000000 !important;
-                font-size: 9.5pt !important;
+                font-size: 8pt !important;
+                line-height: 1.15 !important;
                 margin: 0 !important;
                 padding: 0 !important;
             }
@@ -67,14 +68,28 @@
                 max-width: 100% !important;
                 width: 100% !important;
             }
+            .report-header {
+                margin-top: 0 !important;
+                margin-bottom: 6px !important;
+                gap: 10px !important;
+            }
+            .report-header h1 {
+                font-size: 14pt !important;
+                margin: 0 !important;
+            }
+            .report-header p {
+                margin: 2px 0 0 0 !important;
+                font-size: 8.5pt !important;
+            }
             .report-section-title {
-                margin: 10px 0 4px 0 !important;
-                font-size: 11pt !important;
+                margin: 6px 0 2px 0 !important;
+                padding-bottom: 1px !important;
+                font-size: 9pt !important;
                 color: #000 !important;
-                border-bottom: 1.5px solid #000 !important;
+                border-bottom: 1px solid #000 !important;
             }
             .report-table, .splits-table {
-                margin-bottom: 10px !important;
+                margin-bottom: 5px !important;
                 page-break-inside: avoid;
             }
             .report-table th, .splits-table th {
@@ -82,12 +97,18 @@
                 color: #000000 !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
-                padding: 3px 5px !important;
-                font-size: 8.5pt !important;
+                padding: 1.5px 4px !important;
+                font-size: 7.5pt !important;
             }
             .report-table td, .splits-table td {
-                padding: 3px 5px !important;
-                font-size: 8.5pt !important;
+                padding: 1.5px 4px !important;
+                font-size: 7.5pt !important;
+            }
+            .print-two-col {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                align-items: start;
             }
             a {
                 color: #000000 !important;
