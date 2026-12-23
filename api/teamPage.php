@@ -92,12 +92,13 @@ $gamesPhaseArg   = ($season === "Playoffs") ? "po" : "all";
 $teamPlayerGames = getAllPlayersGames($conn, $gamesSeasonArg, $gamesPhaseArg);
 ?>
 
-<!--Header with team name, record, season select, and franchise history link-->
-<div class="flex-row margin-top-small gap-large">
+<!--Header with team name, record, season select, and report links-->
+<div class="flex-row margin-top-small gap-large" style="flex-wrap: wrap;">
     <h1><?php echo htmlspecialchars($teamname); ?></h1>
     <h3>(<?php echo $recordText; ?>)</h3>
     <?php seasonDropdownForm($teamSeasons, $season, 'teamid', $teamid, false, true, true); ?>
     <a class="home" href="/api/teamSummary.php?teamid=<?php echo urlencode($teamid); ?>">Franchise History</a>
+    <a class="home" href="/api/teamReport.php?teamid=<?php echo urlencode($teamid); ?>&season=<?php echo urlencode($season); ?>">Printable Report</a>
 </div>
 
 <h3>Games</h3>
