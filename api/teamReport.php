@@ -130,6 +130,8 @@ $stmt = $conn->prepare("SELECT Team_ID, Team_Name, Short, Abbr FROM team WHERE T
 $stmt->bindParam(':teamid', $teamid, PDO::PARAM_INT);
 $stmt->execute();
 
+$allTeams = $conn->query("SELECT Team_ID, Team_Name FROM team ORDER BY Team_Name ASC")->fetchAll(PDO::FETCH_ASSOC);
+
 if ($stmt->rowCount() > 0) {
     $teamInfo  = $stmt->fetch(PDO::FETCH_ASSOC);
     $teamname  = $teamInfo['Team_Name'];
@@ -293,7 +295,16 @@ echo '<div class="report-header">';
 echo '  <div>';
 echo '    <div class="flex-row gap-large" style="flex-wrap: wrap;">';
 echo '      <h1 style="margin:0;">' . htmlspecialchars($teamname) . ' (' . htmlspecialchars($teamAbbr) . ')</h1>';
-echo '      <div class="no-print">';
+echo '      <div class="no-print" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">';
+echo '        <form method="get" action="teamReport.php" style="margin:0;">';
+echo '          <input type="hidden" name="season" value="' . htmlspecialchars($season) . '">';
+echo '          <select class="season-select" name="teamid" onchange="this.form.submit()">';
+foreach ($allTeams as $tm) {
+    $sel = ($tm['Team_ID'] == $teamid) ? 'selected' : '';
+    echo '<option value="' . $tm['Team_ID'] . '" ' . $sel . '>' . htmlspecialchars($tm['Team_Name']) . '</option>';
+}
+echo '          </select>';
+echo '        </form>';
 seasonDropdownForm($teamSeasons, $season, 'teamid', $teamid, false, true, true);
 echo '      </div>';
 echo '    </div>';
