@@ -322,8 +322,8 @@ echo '</div>';
 if ($gp > 0) {
     $tRzScored = $tSum['rz_td'] + $tSum['rz_fg'];
     $oRzScored = $oSum['rz_td'] + $oSum['rz_fg'];
-    $tRzPct    = $tSum['rz_att'] > 0 ? round(($tRzScored / $tSum['rz_att']) * 100) . '%' : '—';
-    $oRzPct    = $oSum['rz_att'] > 0 ? round(($oRzScored / $oSum['rz_att']) * 100) . '%' : '—';
+    $tRzPct = $tSum['rz_att'] > 0 ? round(($tSum['rz_td'] / $tSum['rz_att']) * 100) . '%' : '—';
+    $oRzPct = $oSum['rz_att'] > 0 ? round(($oSum['rz_td'] / $oSum['rz_att']) * 100) . '%' : '—';
 
     $tYpr = $tRushPlays > 0 ? sprintf('%.1f', $tSum['rush'] / $tRushPlays) : '0.0';
     $oYpr = $oRushPlays > 0 ? sprintf('%.1f', $oSum['rush'] / $oRushPlays) : '0.0';
@@ -334,6 +334,7 @@ if ($gp > 0) {
     echo '<thead>';
     echo '<tr><th></th><th colspan="6">Per Game</th><th colspan="2">Per Play</th><th colspan="2">Red Zone</th></tr>';
     echo '<tr><th>Team</th><th>Pts</th><th>Yds</th><th>Rush</th><th>Pass</th><th>TO</th><th>TOP</th><th>Rush</th><th>Pass</th><th>Scores/Att</th><th>Pct</th></tr>';
+    echo '<tr><th>Team</th><th>Pts</th><th>Yds</th><th>Rush</th><th>Pass</th><th>TO</th><th>TOP</th><th>Rush</th><th>Pass</th><th>TD/Att</th><th>TD%</th></tr>';
     echo '</thead><tbody>';
     echo "<tr>
             <td><strong>" . htmlspecialchars($teamShort) . "</strong></td>
@@ -345,7 +346,7 @@ if ($gp > 0) {
             <td>" . fmtReportTop($tSum['top'] / $gp) . "</td>
             <td>{$tYpr}</td>
             <td>{$tYpp}</td>
-            <td>{$tRzScored}/{$tSum['rz_att']}</td>
+            <td>{$tSum['rz_td']}/{$tSum['rz_att']}</td>
             <td>{$tRzPct}</td>
           </tr>";
     echo "<tr>
@@ -358,7 +359,7 @@ if ($gp > 0) {
             <td>" . fmtReportTop($oSum['top'] / $gp) . "</td>
             <td>{$oYpr}</td>
             <td>{$oYpp}</td>
-            <td>{$oRzScored}/{$oSum['rz_att']}</td>
+            <td>{$oSum['rz_td']}/{$oSum['rz_att']}</td>
             <td>{$oRzPct}</td>
           </tr>";
     echo '</tbody></table>';
