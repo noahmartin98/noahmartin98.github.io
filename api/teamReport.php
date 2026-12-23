@@ -333,7 +333,6 @@ if ($gp > 0) {
     echo '<table class="report-table">';
     echo '<thead>';
     echo '<tr><th></th><th colspan="6">Per Game</th><th colspan="2">Per Play</th><th colspan="2">Red Zone</th></tr>';
-    echo '<tr><th>Team</th><th>Pts</th><th>Yds</th><th>Rush</th><th>Pass</th><th>TO</th><th>TOP</th><th>Rush</th><th>Pass</th><th>Scores/Att</th><th>Pct</th></tr>';
     echo '<tr><th>Team</th><th>Pts</th><th>Yds</th><th>Rush</th><th>Pass</th><th>TO</th><th>TOP</th><th>Rush</th><th>Pass</th><th>TD/Att</th><th>TD%</th></tr>';
     echo '</thead><tbody>';
     echo "<tr>
